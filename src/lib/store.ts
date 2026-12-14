@@ -1,0 +1,45 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { Item } from "./items";
+type Bet = { game: string; stake: number; payout: number; time: string };
+type State = {
+  balance: number;
+  inventory: Item[];
+  history: Bet[];
+  light: boolean;
+  toggle: () => void;
+  addBalance: (n: number) => void;
+  deduct: (n: number) => boolean;
+  addItem: (x: Item) => void;
+  remove: (i: number) => void;
+  logBet: (game: string, stake: number, payout: number) => void;
+};
+export const useStore = create<State>()(
+  persist(
+    (set, get) => ({
+      balance: 1000,
+      inventory: [],
+      history: [],
+      light: false,
+      toggle: () => set({ light: !get().light }),
+      addBalance: (n) =>
+        set({ balance: Math.round((get().balance + n) * 100) / 100 }),
+      deduct: (n) => {
+        if (n > get().balance || !(n > 0)) return false;
+        get().addBalance(-n);
+        return true;
+      },
+      addItem: (x) => set({ inventory: [x, ...get().inventory] }),
+      remove: (i) =>
+        set({ inventory: get().inventory.filter((_, k) => k !== i) }),
+      logBet: (game, stake, payout) =>
+        set({
+          history: [
+            { game, stake, payout, time: new Date().toLocaleString() },
+            ...get().history,
+          ].slice(0, 200),
+        }),
+    }),
+    { name: "casebattle-v1", skipHydration: true },
+  ),
+);

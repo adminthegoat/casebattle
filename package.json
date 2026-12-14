@@ -1,0 +1,29 @@
+{
+  "name": "casebattle",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "autoprefixer": "^10.7.1",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.91.0",
+    "next": "^14.2.35",
+    "postcss": "^8.5.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5"
+  }
+}
