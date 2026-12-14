@@ -2,33 +2,58 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Box,
-  Swords,
-  ChevronsUp,
-  Bomb,
+  House,
+  Gamepad2,
+  UserRound,
+  Volume2,
+  VolumeX,
   Sun,
   Moon,
-  House,
-  Gift,
   Zap,
 } from "lucide-react";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useStore } from "@/lib/store";
 import { refresh } from "@/lib/items";
+import { sound } from "@/lib/audio";
 import BalanceBadge from "./BalanceBadge";
-import { Avatar } from "./Identity";
+export function Fast() {
+  const s = useStore();
+  return (
+    <button
+      className="speed"
+      aria-pressed={s.fast}
+      aria-label="Быстро — пропуск анимаций"
+      title="Быстрый режим"
+      onClick={s.setFast}
+    >
+      <Zap size={17} fill={s.fast ? "currentColor" : "none"} />
+      <span>Быстро</span>
+    </button>
+  );
+}
 export default function Navbar() {
-  const path = usePathname(),
+  const path = usePathname().replace(/\/$/, "") || "/",
     s = useStore();
   useEffect(() => {
     useStore.persist.rehydrate();
     refresh();
+    const tap = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest("button,a"))
+        sound("click");
+    };
+    document.addEventListener("click", tap);
+    return () => document.removeEventListener("click", tap);
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("light", s.light);
     document.documentElement.classList.toggle("fast", s.fast);
   }, [s.light, s.fast]);
+  const current = ["/", "/cases"].includes(path)
+    ? 0
+    : path === "/profile" || path === "/gifts"
+      ? 2
+      : 1;
   return (
     <>
       <header>
@@ -39,51 +64,44 @@ export default function Navbar() {
           </Link>
           <div className="tools">
             <button
-              className="speed"
-              aria-pressed={s.fast}
-              aria-label="Быстро — пропуск анимаций"
-              title="Быстрый режим"
-              onClick={s.setFast}
+              className="icon"
+              aria-label="Звуки"
+              title="Звуки"
+              aria-pressed={s.sound}
+              onClick={s.toggleSound}
             >
-              <Zap size={17} fill={s.fast ? "currentColor" : "none"} />
-              <span>Быстро</span>
+              {s.sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
             </button>
             <button
               className="icon"
               aria-label="Сменить тему"
+              title="Сменить тему"
               onClick={s.toggle}
             >
-              {s.light ? <Moon size={18} /> : <Sun size={18} />}
+              {s.light ? <Moon size={19} /> : <Sun size={19} />}
             </button>
             <BalanceBadge />
-            <Link aria-label="Профиль" href="/profile">
-              <Avatar />
-            </Link>
           </div>
         </div>
       </header>
       <nav aria-label="Разделы">
-        {["Главная", "Кейсы", "Батлы", "Апгрейд", "Мины", "NFT"].map((n, i) => {
-          const Icon = [House, Box, Swords, ChevronsUp, Bomb, Gift][i],
-            href = ["/", "/cases", "/battle", "/upgrader", "/mines", "/gifts"][
-              i
-            ],
-            active = (path.replace(/\/$/, "") || "/") === href;
+        {["Главная", "Игры", "Профиль"].map((name, i) => {
+          const Icon = [House, Gamepad2, UserRound][i];
           return (
             <Link
-              key={n}
-              aria-current={active ? "page" : undefined}
-              href={href}
+              key={name}
+              aria-current={i === current ? "page" : undefined}
+              href={["/", "/games", "/profile"][i]}
             >
-              {active && (
+              {current === i && (
                 <motion.span
-                  layoutId="tab"
                   className="bubble"
-                  transition={{ type: "spring", stiffness: 450, damping: 33 }}
+                  layoutId="tab"
+                  transition={{ type: "spring", stiffness: 310, damping: 31 }}
                 />
               )}
-              <Icon size={20} />
-              {n}
+              <Icon size={21} />
+              {name}
             </Link>
           );
         })}

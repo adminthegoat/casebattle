@@ -1,6 +1,7 @@
 import snapshot from "./snapshot.json";
 import { create } from "zustand";
 export type Item = {
+  cash?: boolean;
   name: string;
   value: number;
   tier: number;

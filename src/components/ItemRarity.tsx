@@ -12,7 +12,7 @@ export default function ItemRarity({
   return (
     <div className="text-center py-3">
       <Gift item={x} play={play} />
-      <p>{tiers[x.tier]}</p>
+      <p>{x.cash ? "Начисление" : tiers[x.tier]}</p>
       <strong>
         {x.name} · {money(x.value)}
       </strong>

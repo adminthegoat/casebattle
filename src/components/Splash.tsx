@@ -15,8 +15,8 @@ export default function Splash() {
     const ids = [0, 1, 2, 3, 4, 5].map((j) =>
       setTimeout(() => {
         sessionStorage.setItem("astra-intro", "1");
-        set(j);
-      }, 400 * j),
+        set((n) => (n === 5 ? 5 : j));
+      }, 950 * j),
     );
     return () => ids.forEach(clearTimeout);
   }, []);
@@ -30,7 +30,7 @@ export default function Splash() {
             role="region"
             aria-label="Загрузка Astra Battle"
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.65 }}
           >
             <motion.span
               aria-hidden="true"
@@ -50,15 +50,18 @@ export default function Splash() {
                   "blur(3px)",
                 ],
               }}
-              transition={{ duration: 0.4, times: [0, 0.25, 0.82, 1] }}
+              transition={{ duration: 0.95, times: [0, 0.29, 0.73, 1] }}
             >
               {words[i]}
             </motion.span>
+            <button className="skip" onClick={() => set(5)}>
+              Пропустить
+            </button>
             <div>
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 2, ease: "easeInOut" }}
+                transition={{ duration: 4.75, ease: "easeInOut" }}
               />
             </div>
           </motion.div>

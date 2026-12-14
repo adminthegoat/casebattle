@@ -1,6 +1,7 @@
 "use client";
+import { sound } from "@/lib/audio";
 import { useMoney } from "@/lib/money";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMarket } from "@/lib/items";
 import { amount, units } from "@/lib/money";
 import { Bomb, Gem } from "lucide-react";
@@ -19,6 +20,24 @@ export default function MinesGrid() {
     active = status === "Playing";
   const mult = safe.reduce((a, _, i) => (a * (25 - i)) / (25 - n - i), 0.97),
     pay = +(stake * mult).toFixed(2);
+  useEffect(() => {
+    const data = localStorage.getItem("astra:mines");
+    if (data) {
+      const r = JSON.parse(data);
+      bet(r.stake);
+      count(r.n);
+      place(r.bombs);
+      show(r.safe);
+      set("Playing");
+    }
+  }, []);
+  useEffect(() => {
+    if (active)
+      localStorage.setItem(
+        "astra:mines",
+        JSON.stringify({ stake, n, bombs, safe }),
+      );
+  }, [active, stake, n, bombs, safe]);
   function start() {
     if (!s.deduct(stake)) return;
     const a = Array.from({ length: 25 }, (_, i) => i);
@@ -29,8 +48,11 @@ export default function MinesGrid() {
     place(a.slice(0, n));
     show([]);
     set("Playing");
+    edit(null);
   }
   function finish(x: number) {
+    localStorage.removeItem("astra:mines");
+    sound(x ? "win" : "lose");
     s.addBalance(x);
     s.logBet("Мины", stake, x);
     set(x ? "Зачислено " + money(x) : "Мина. Потеряно " + money(stake));
@@ -90,7 +112,17 @@ export default function MinesGrid() {
               className="tile"
               disabled={!active || safe.includes(i)}
               onClick={() =>
-                bombs.includes(i) ? finish(0) : show([...safe, i])
+                bombs.includes(i)
+                  ? finish(0)
+                  : (sound("step"),
+                    show([...safe, i]),
+                    safe.length + 1 === 25 - n &&
+                      finish(
+                        +(
+                          (stake * mult * (25 - safe.length)) /
+                          (25 - n - safe.length)
+                        ).toFixed(2),
+                      ))
               }
             >
               {safe.includes(i) ? (

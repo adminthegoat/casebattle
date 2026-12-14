@@ -1,16 +1,19 @@
 "use client";
+import { sound } from "@/lib/audio";
 import { useMoney } from "@/lib/money";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useCases } from "@/lib/cases";
 import { players } from "@/lib/flags";
 import { drop } from "@/lib/rng";
 import { Item } from "@/lib/items";
 import { useStore } from "@/lib/store";
 import ItemRarity from "./ItemRarity";
+import { Fast } from "./Navbar";
 import { Chest } from "./CaseCard";
 export default function BattleRoom() {
-  const cases = useCases(),
+  const reduce = useReducedMotion(),
+    cases = useCases(),
     money = useMoney(),
     s = useStore(),
     [i, choose] = useState(0),
@@ -32,11 +35,21 @@ export default function BattleRoom() {
     s.addBalance(pay);
     s.logBet("Батл", c.price, pay);
     reveal(draws);
-    setTimeout(() => winner(w), s.fast ? 0 : 1400);
+    sound("roll");
+    setTimeout(
+      () => {
+        winner(w);
+        sound(w ? "lose" : "win");
+      },
+      s.fast || reduce ? 0 : 1400,
+    );
   }
   return (
     <div className="game">
-      <h1>Кейс-батлы</h1>
+      <div className="between">
+        <h1>Кейс-батлы</h1>
+        <Fast />
+      </div>
       <p>Играй с ботами. Победитель забирает стоимость всех предметов.</p>
       <div className="card panel">
         {!room ? (

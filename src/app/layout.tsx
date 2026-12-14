@@ -1,6 +1,7 @@
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./globals.css";
+import "./arcade.css";
 import Navbar from "@/components/Navbar";
 import Splash from "@/components/Splash";
 import Identity from "@/components/Identity";

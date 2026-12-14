@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { Gift as Icon } from "lucide-react";
+import { memo, useEffect, useRef, useState } from "react";
+import { Coins, Gift as Icon } from "lucide-react";
 import { Item } from "@/lib/items";
 import { useReducedMotion } from "framer-motion";
+export default memo(Gift);
 export const api = "https://api.changes.tg";
-export default function Gift({
+function Gift({
   item,
   play = false,
   model,
@@ -54,9 +55,12 @@ export default function Gift({
     };
   }, [play, url, reduce, item.id]);
   return (
-    <span className="gift" aria-hidden>
-      {image !== url && ready !== url && (
-        <Icon className="loading-gift" size={40} />
+    <span className={item.cash ? "gift coins" : "gift"} aria-hidden>
+      {item.cash ? (
+        <Coins size={50} />
+      ) : (
+        image !== url &&
+        ready !== url && <Icon className="loading-gift" size={40} />
       )}
       {!item.id || bad === url ? null : (
         <img

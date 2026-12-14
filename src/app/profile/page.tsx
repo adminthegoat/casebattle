@@ -11,7 +11,12 @@ export default function Page() {
     money = useMoney();
   return (
     <>
-      <h1>Профиль</h1>
+      <div className="between">
+        <h1>Профиль</h1>
+        <Link className="underline" href="/gifts">
+          Каталог NFT
+        </Link>
+      </div>
       <div className="profile between card">
         <div className="flex items-center gap-4">
           <Avatar />
@@ -65,7 +70,7 @@ export default function Page() {
           <table>
             <thead>
               <tr>
-                {["Операция", "Ставка", "Сумма"].map((x) => (
+                {["Операция", "Ставка", "Результат"].map((x) => (
                   <th key={x}>{x}</th>
                 ))}
               </tr>
@@ -78,7 +83,12 @@ export default function Page() {
                     <p>{b.time}</p>
                   </td>
                   <td>{b.stake ? money(b.stake) : "—"}</td>
-                  <td>{money(b.payout)}</td>
+                  <td>
+                    {b.game.startsWith("Апгрейд ·") && b.payout > 0
+                      ? "NFT · "
+                      : ""}
+                    {money(b.payout)}
+                  </td>
                 </tr>
               ))}
             </tbody>

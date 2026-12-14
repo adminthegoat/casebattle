@@ -1,160 +1,166 @@
 "use client";
-import { useCases, groups } from "@/lib/cases";
+import { Box, sections, useCases } from "@/lib/cases";
 import { Item } from "@/lib/items";
 import { drop } from "@/lib/rng";
 import { useStore } from "@/lib/store";
 import { useMoney } from "@/lib/money";
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpDown } from "lucide-react";
+import { useState, useMemo, useEffect } from "react";
+import { useReducedMotion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import Gift from "./Gift";
 import Modal from "./Modal";
-import ItemRarity from "./ItemRarity";
 import { Wallet } from "./BalanceBadge";
+import { Fast } from "./Navbar";
+import { sound } from "@/lib/audio";
 export function Chest({ index }: { index: number }) {
+  const classic = index >= 15,
+    n = classic ? index - 15 : index,
+    cols = classic ? 4 : 3;
   return (
     <div
-      className="caseArt"
+      className={"caseArt " + (classic ? "classic" : "themed")}
       key={index}
       style={{
         backgroundPosition:
-          ((index % 4) * 100) / 3 + "% " + Math.floor(index / 4) * 50 + "%",
+          ((n % cols) * 100) / (cols - 1) +
+          "% " +
+          Math.floor(n / cols) * (classic ? 50 : 25) +
+          "%",
       }}
     />
   );
 }
-export default function Catalog({ home = false }) {
-  const cases = useCases(),
-    [group, filter] = useState("Все"),
-    [i, pick] = useState(-1),
-    [item, set] = useState<Item>(),
-    [reel, spin] = useState<Item[]>([]),
-    [reverse, sort] = useState(false),
-    s = useStore(),
-    c = cases[i],
+function Room({ box: c, close }: { box: Box; close: () => void }) {
+  const s = useStore(),
     money = useMoney(),
-    Heading = home ? "h2" : "h1",
     reduce = useReducedMotion();
+  const [round, set] = useState<{
+    prize: Item;
+    strip: Item[];
+    rolling: boolean;
+    number: number;
+  } | null>(null);
+  const idle = useMemo(() => [...c.pool.slice(-2), ...c.pool, ...c.pool], [c]);
+  const rolling = !!round?.rolling;
+  useEffect(() => {
+    if (!rolling) return;
+    const ticks = [
+      65, 136, 214, 301, 398, 510, 647, 810, 1018, 1280, 1640, 2100,
+    ].map((t) => setTimeout(() => sound("tick"), t));
+    const timer = setTimeout(() => {
+      set((r) => r && { ...r, rolling: false });
+      sound("win");
+    }, 2520);
+    return () => {
+      clearTimeout(timer);
+      ticks.forEach(clearTimeout);
+    };
+  }, [rolling]);
   function open() {
-    if (reel.length || !s.deduct(c.price)) return;
-    const x = drop(c);
-    s.addItem(x);
-    s.logBet(c.name, c.price, x.value);
-    set(x);
-    if (!s.fast && !reduce)
-      spin([
-        ...Array.from(
-          { length: 15 },
-          () => c.pool[Math.floor(Math.random() * c.pool.length)],
-        ),
-        x,
-        ...c.pool.slice(0, 3),
-      ]);
+    if (rolling || !s.deduct(c.price)) return;
+    const prize = drop(c);
+    if (prize.cash) s.addBalance(prize.value);
+    else s.addItem(prize);
+    s.logBet(c.name, c.price, prize.value);
+    const instant = s.fast || reduce;
+    const strip = [
+      ...idle.slice(0, 6),
+      ...Array.from({ length: 14 }, () => drop(c)),
+      prize,
+      ...c.pool.slice(0, 4),
+    ];
+    set({ prize, strip, rolling: !instant, number: (round?.number ?? 0) + 1 });
+    sound(instant ? "win" : "roll");
   }
-  const list =
-    home && group === "Все"
-      ? [cases[0], cases[1], cases[5], cases[8]]
-      : cases.filter((x) => group === "Все" || x.group === group);
+  const result = round?.prize;
   return (
-    <>
-      <div className="heading between">
-        <Heading>{home ? "Кейсы" : "Все кейсы"}</Heading>
-        {home ? (
-          <Link href="/cases">
-            Все кейсы <ArrowRight size={17} />
-          </Link>
-        ) : (
-          <button onClick={() => sort(!reverse)}>
-            <ArrowUpDown size={16} />
-            {reverse ? "Сначала дорогие" : "Сначала дешёвые"}
-          </button>
-        )}
-      </div>
-      <div className="categories">
-        {groups.map((g) => (
-          <button
-            key={home && g === "Все" ? "Выбор" : g}
-            aria-pressed={g === group}
-            onClick={() => filter(g)}
+    <Modal title={c.name} close={close}>
+      <div className="caseRoom">
+        <div className="window" aria-hidden>
+          <div
+            key={round?.number}
+            className={
+              "strip " + (rolling ? "running" : round ? "stopped" : "")
+            }
           >
-            {home && g === "Все" ? "Выбор" : g}
-          </button>
-        ))}
-      </div>
-      <div className="catalog">
-        {(reverse ? list.reverse() : list).slice(0, home ? 4 : 12).map((a) => (
-          <button
-            key={a.name}
-            className="chest"
-            onClick={() => {
-              pick(a.index);
-              set(undefined);
-              spin([]);
-            }}
-          >
-            <Chest index={a.index} />
-            <span>{a.name}</span>
-            <b>{money(a.price)}</b>
-          </button>
-        ))}
-      </div>
-      {c && (
-        <Modal title={c.name} close={() => pick(-1)}>
-          {reel.length ? (
-            <div className="roll" role="status" aria-label="Открываем кейс">
-              <motion.div
-                initial={{ x: -50 }}
-                animate={{ x: -1550 }}
-                transition={{ duration: 1.85, ease: [0.15, 0.63, 0.16, 1] }}
-                onAnimationComplete={() => spin([])}
-              >
-                {reel.map((a, k) => (
-                  <Gift key={k} item={a} />
-                ))}
-              </motion.div>
-            </div>
-          ) : item ? (
-            <div className="reward" role="status" key={s.inventory.length}>
-              <ItemRarity play={!s.fast} item={item} />
-              <Link className="underline" href="/profile">
-                В инвентаре
-              </Link>
-            </div>
-          ) : (
-            <Chest index={i} />
-          )}
-          {reel.length || s.balance >= c.price ? (
-            <button
-              className="btn w-full my-4"
-              disabled={!!reel.length}
-              onClick={open}
-            >
-              {reel.length
-                ? "Открываем…"
-                : "Открыть " + (item ? "ещё " : "") + "за " + money(c.price)}
-            </button>
-          ) : (
-            <div className="row">
-              <p>Не хватает {money(c.price - s.balance)}</p>
-              <Wallet />
-            </div>
-          )}
-          <details>
-            <summary>Содержимое и шансы · {c.pool.length}</summary>
-            {c.pool.map((x, j) => (
-              <div className="between odds" key={x.id}>
-                <Gift item={x} small />
-                <span>
-                  {x.name}
-                  <p>{money(x.value)}</p>
-                </span>
-                <b>{c.odds[j].toFixed(2)}%</b>
+            {(round?.strip || idle).map((x, j) => (
+              <div key={j}>
+                <Gift item={x} />
+                <b>{x.cash ? money(x.value) : x.name}</b>
               </div>
             ))}
-          </details>
-        </Modal>
-      )}
-    </>
+          </div>
+          <ChevronDown size={28} />
+        </div>
+        <div className="notice" role="status">
+          {rolling ? (
+            "Открываем…"
+          ) : result ? (
+            result.cash ? (
+              "На баланс +" + money(result.value)
+            ) : (
+              <Link className="underline" href="/profile">
+                {result.name} · В инвентаре
+              </Link>
+            )
+          ) : (
+            "Под указателем появится твой выигрыш"
+          )}
+        </div>
+        <div className="spinControls">
+          {rolling || s.balance >= c.price ? (
+            <button className="btn" disabled={rolling} onClick={open}>
+              Крутить · {money(c.price)}
+            </button>
+          ) : (
+            <Wallet />
+          )}
+          <Fast />
+        </div>
+        {!rolling && s.balance < c.price && (
+          <p>Не хватает {money(c.price - s.balance)}</p>
+        )}
+        <h3>Что может выпасть</h3>
+        <div className="prizes">
+          {c.pool.map((x, j) => (
+            <div key={j}>
+              <small>{Number(c.odds[j].toFixed(2))}%</small>
+              <Gift item={x} small />
+              <b>{x.name}</b>
+              <p>{money(x.value)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+export default function Catalog({ home = false }) {
+  const cases = useCases(),
+    [box, pick] = useState<Box>(),
+    money = useMoney(),
+    Heading = home ? "h2" : "h1";
+  return (
+    <div className="shelves">
+      <Heading>Кейсы</Heading>
+      {sections.map(([group]) => (
+        <section key={group}>
+          <h3>{group}</h3>
+          <div className="shelf">
+            {cases
+              .filter((c) => c.group === group)
+              .map((c) => (
+                <button key={c.name} className="chest" onClick={() => pick(c)}>
+                  <Chest index={c.index} />
+                  <span>{c.name}</span>
+                  <b>{money(c.price)}</b>
+                </button>
+              ))}
+          </div>
+        </section>
+      ))}
+      {box && <Room box={box} close={() => pick(undefined)} />}
+    </div>
   );
 }
