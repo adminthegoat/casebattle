@@ -1,5 +1,11 @@
-export const tiers = ["Common", "Rare", "Epic", "Legendary", "Mythic"];
-export const colors = ["#6b7280", "#3b82f6", "#a855f7", "#f59e0b", "#ef4444"];
+export const tiers = [
+  "Обычный",
+  "Редкий",
+  "Эпический",
+  "Легендарный",
+  "Мифический",
+];
+export const colors = ["#6b7280", "#3b82f6", "#e34b9b", "#f59e0b", "#ef4444"];
 export const items = [
   "Slate",
   "Quartz",

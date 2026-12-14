@@ -2,19 +2,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Boxes,
   Box,
   Swords,
   ChevronsUp,
   Bomb,
   Sun,
   Moon,
-  UserRound,
-  House,
+  LayoutGrid,
 } from "lucide-react";
 import { useEffect } from "react";
 import { useStore } from "@/lib/store";
 import BalanceBadge from "./BalanceBadge";
+import { Avatar } from "./Identity";
 export default function Navbar() {
   const path = usePathname(),
     s = useStore();
@@ -25,37 +24,38 @@ export default function Navbar() {
     document.documentElement.classList.toggle("light", s.light);
   }, [s.light]);
   return (
-    <header>
-      <div className="wrap flex items-center justify-between flex-wrap">
-        <Link className="brand" href="/">
-          <Boxes color="#bf73ff" size={32} />
-          CASE<span>BATTLE</span>
+    <header className="nav">
+      <div className="wrap between">
+        <Link aria-label="CaseBattle" className="brand" href="/">
+          <img src="/casebattle/mark.svg" alt="" />
+          CASEBATTLE
         </Link>
         <nav>
-          {["Home", "Cases", "Battle", "Upgrader", "Mines"].map((n, i) => {
-            const Icon = [House, Box, Swords, ChevronsUp, Bomb][i],
-              href = i ? "/" + n.toLowerCase() : "/";
+          {["Главная", "Кейсы", "Батлы", "Апгрейд", "Мины"].map((n, i) => {
+            const Icon = [LayoutGrid, Box, Swords, ChevronsUp, Bomb][i],
+              href = ["/", "/cases", "/battle", "/upgrader", "/mines"][i];
             return (
               <Link
                 key={n}
-                className={
-                  (path.replace(/\/$/, "") || "/") === href ? "active" : ""
+                aria-current={
+                  (path.replace(/\/$/, "") || "/") === href ? "page" : undefined
                 }
                 href={href}
               >
-                <Icon size={17} />
+                <Icon size={18} />
                 {n}
               </Link>
             );
           })}
         </nav>
-        <div className="flex items-center gap-3">
-          <button aria-label="Toggle theme" onClick={s.toggle}>
-            {s.light ? <Moon size={18} /> : <Sun size={18} />}
+        <div className="tools">
+          <button aria-label="Сменить тему" className="icon" onClick={s.toggle}>
+            {s.light ? <Moon size={19} /> : <Sun size={19} />}
           </button>
+          <span className="demo">ДЕМО</span>
           <BalanceBadge />
-          <Link aria-label="Profile" href="/profile" className="avatar">
-            <UserRound size={20} />
+          <Link aria-label="Профиль" href="/profile">
+            <Avatar />
           </Link>
         </div>
       </div>

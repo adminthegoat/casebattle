@@ -1,10 +1,15 @@
 "use client";
+import { useMoney } from "@/lib/money";
 import { useState } from "react";
+import { amount, rates, units } from "@/lib/money";
 import { Bomb, Gem } from "lucide-react";
 import { useStore } from "@/lib/store";
 export default function MinesGrid() {
-  const s = useStore(),
+  const money = useMoney(),
+    s = useStore(),
     [stake, bet] = useState(20),
+    [raw, edit] = useState<string | null>(null),
+    [currency, remember] = useState(s.currency),
     [n, count] = useState(3),
     [bombs, place] = useState<number[]>([]),
     [safe, show] = useState<number[]>([]),
@@ -25,26 +30,37 @@ export default function MinesGrid() {
   }
   function finish(x: number) {
     s.addBalance(x);
-    s.logBet("Mines", stake, x);
-    set(x ? "Cashed out · " + x : "Mine hit · Lost " + stake);
+    s.logBet("Мины", stake, x);
+    set(x ? "Зачислено " + money(x) : "Мина. Потеряно " + money(stake));
   }
   return (
     <div className="game max-w-lg">
-      <h2>Mines</h2>
+      <h1>Мины</h1>
       <div className="panel card">
         <div className="flex gap-4">
           <label>
-            Bet
+            Ставка, {units[s.currency]}
             <input
               type="number"
               disabled={active}
-              min={1}
-              value={stake || ""}
-              onChange={(e) => bet(Math.floor(+e.target.value))}
+              min={1 / rates[s.currency]}
+              step="any"
+              value={
+                !active && currency === s.currency && raw !== null
+                  ? raw
+                  : amount(stake, s.currency)
+              }
+              onChange={(e) => {
+                remember(s.currency);
+                edit(e.target.value);
+                bet(
+                  Math.round(+e.target.value * rates[s.currency] * 100) / 100,
+                );
+              }}
             />
           </label>
           <label>
-            Mines
+            Мин
             <select
               disabled={active}
               value={n}
@@ -59,7 +75,15 @@ export default function MinesGrid() {
         <div className="grid grid-cols-5 gap-2 my-5">
           {Array.from({ length: 25 }, (_, i) => (
             <button
-              aria-label={"Tile " + (i + 1)}
+              aria-label={
+                "Поле " +
+                (i + 1) +
+                (safe.includes(i)
+                  ? " кристалл"
+                  : !active && bombs.includes(i)
+                    ? " мина"
+                    : "")
+              }
               key={i}
               className="tile"
               disabled={!active || safe.includes(i)}
@@ -77,12 +101,12 @@ export default function MinesGrid() {
             </button>
           ))}
         </div>
-        <p className="mb-3">
+        <p role="status" className="mb-3">
           {active
             ? safe.length
               ? mult.toFixed(2) + "×"
-              : "Pick a tile"
-            : status}
+              : "Выбери клетку"
+            : status || "Открой кристаллы и забери выигрыш"}
         </p>
         {active ? (
           <button
@@ -90,7 +114,7 @@ export default function MinesGrid() {
             disabled={!safe.length}
             onClick={() => finish(pay)}
           >
-            Cash out · {safe.length ? pay : 0}
+            Забрать · {money(safe.length ? pay : 0)}
           </button>
         ) : (
           <button
@@ -98,7 +122,11 @@ export default function MinesGrid() {
             disabled={stake < 1 || stake > s.balance}
             onClick={start}
           >
-            Start game
+            {stake < 1
+              ? "Минимум " + money(1)
+              : stake > s.balance
+                ? "Пополните баланс"
+                : "Начать игру"}
           </button>
         )}
       </div>

@@ -1,1 +1,1 @@
-export const players = ["🇺🇸 You", "🇯🇵 Kaito", "🇫🇷 Lumi", "🇧🇷 Rio"];
+export const players = ["Вы", "Kaito", "Lumi", "Rio"];

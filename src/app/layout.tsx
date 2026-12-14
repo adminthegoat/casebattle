@@ -1,23 +1,26 @@
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/700.css";
-import "@fontsource/space-grotesk/700.css";
+import "@fontsource-variable/manrope";
+import "@fontsource/oswald/700.css";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Splash from "@/components/Splash";
+import Identity from "@/components/Identity";
 export const metadata = {
-  title: "CaseBattle • Arcade",
-  description: "Play with virtual credits",
+  title: "CaseBattle — демо-аркада",
+  description: "Кейсы, батлы, апгрейд и мины с виртуальным балансом",
+  icons: { icon: "/casebattle/mark.svg" },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <body>
-        <Splash />
-        <Navbar />
-        <main className="wrap">
-          {children}
-          <footer>CaseBattle · Virtual credits only · No cash value</footer>
-        </main>
+        <Identity>
+          <Splash />
+          <Navbar />
+          <main className="wrap">{children}</main>
+          <footer className="wrap">
+            CaseBattle · Демо-режим без платежей и вывода средств
+          </footer>
+        </Identity>
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { useMoney } from "@/lib/money";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { cases } from "@/lib/cases";
@@ -9,7 +10,8 @@ import { useStore } from "@/lib/store";
 import ItemRarity from "./ItemRarity";
 import { Chest } from "./CaseCard";
 export default function BattleRoom() {
-  const s = useStore(),
+  const money = useMoney(),
+    s = useStore(),
     [i, choose] = useState(0),
     [n, count] = useState(2),
     [room, set] = useState(""),
@@ -27,13 +29,14 @@ export default function BattleRoom() {
       w = ties[Math.floor(Math.random() * ties.length)],
       pay = w ? 0 : draws.reduce((a, x) => a + x.value, 0);
     s.addBalance(pay);
-    s.logBet("Battle", c.price, pay);
+    s.logBet("Батл", c.price, pay);
     reveal(draws);
     setTimeout(() => winner(w), 1400);
   }
   return (
     <div className="game">
-      <h2>Case battle</h2>
+      <h1>Кейс-батлы</h1>
+      <p>Играй с ботами. Победитель забирает стоимость всех предметов.</p>
       <div className="card panel">
         {!room ? (
           <>
@@ -41,13 +44,13 @@ export default function BattleRoom() {
               <Chest index={i} />
             </div>
             <select
-              aria-label="Case"
+              aria-label="Кейс"
               value={i}
               onChange={(e) => choose(+e.target.value)}
             >
               {cases.map((x, j) => (
                 <option key={j} value={j}>
-                  {x.name} · {x.price} credits
+                  {x.name} · {money(x.price)}
                 </option>
               ))}
             </select>
@@ -55,27 +58,29 @@ export default function BattleRoom() {
               {[2, 3, 4].map((j) => (
                 <button
                   key={j}
+                  aria-pressed={j === n}
                   className={j === n ? "btn" : "card p-3"}
                   onClick={() => count(j)}
                 >
-                  {j} players
+                  {j} игрока
                 </button>
               ))}
             </div>
             <div className="row">
-              {["Create", "Join"].map((a) => (
+              {["Создать", "Войти"].map((a) => (
                 <button className="btn" key={a} onClick={() => set(a)}>
-                  {a} room
+                  {a}
                 </button>
               ))}
             </div>
           </>
         ) : (
           <>
-            <h3>
-              {c.name} · Room {room === "Join" ? "joined" : "created"} · {n - 1}{" "}
-              bots
-            </h3>
+            <h2>
+              {c.name} ·{" "}
+              {room === "Войти" ? "Вход в комнату" : "Комната создана"} · Ботов{" "}
+              {n - 1}
+            </h2>
             <div className="row">
               {players.slice(0, n).map((p, j) => (
                 <div className="card p-3 w-36" key={p}>
@@ -99,9 +104,9 @@ export default function BattleRoom() {
               ))}
             </div>
             {win >= 0 ? (
-              <h3>
-                {players[win]} won the pot · {pot}
-              </h3>
+              <h2 role="status">
+                Победитель — {players[win]} · Банк {money(pot)}
+              </h2>
             ) : (
               <button
                 className="btn"
@@ -109,10 +114,10 @@ export default function BattleRoom() {
                 onClick={play}
               >
                 {loot.length
-                  ? "Spinning…"
+                  ? "Открываем…"
                   : s.balance < c.price
-                    ? "Low balance"
-                    : "Spin all · " + c.price}
+                    ? "Пополните баланс"
+                    : "Начать за " + money(c.price)}
               </button>
             )}
             {(!loot.length || win >= 0) && (
@@ -124,7 +129,7 @@ export default function BattleRoom() {
                   reveal([]);
                 }}
               >
-                Leave room
+                Выйти из комнаты
               </button>
             )}
           </>

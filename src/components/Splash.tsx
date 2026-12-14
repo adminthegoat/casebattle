@@ -1,60 +1,55 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Boxes } from "lucide-react";
 export default function Splash() {
-  const [i, set] = useState(0);
+  const [i, set] = useState(-1);
   useEffect(() => {
-    if (sessionStorage.getItem("intro")) {
-      set(5);
+    if (
+      sessionStorage.getItem("intro") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
       return;
-    }
-    sessionStorage.setItem("intro", "1");
-    const id = setInterval(
-      () =>
-        set((n) => {
-          if (n === 4) clearInterval(id);
-          return n + 1;
-        }),
-      400,
-    );
+    const start = setTimeout(() => {
+      sessionStorage.setItem("intro", "1");
+      set(0);
+    }, 0);
+    const ids = [1, 2, 3, 4, 5].map((j) => setTimeout(() => set(j), 400 * j));
     return () => {
-      clearInterval(id);
-      if (!document.hidden) sessionStorage.removeItem("intro");
+      clearTimeout(start);
+      ids.forEach(clearTimeout);
     };
   }, []);
   return (
     <AnimatePresence>
-      {i < 5 && (
+      {i >= 0 && i < 5 && (
         <motion.div
           className="splash"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.24 }}
         >
           <div className="relative p-7">
             <motion.div
-              className="absolute inset-0 rounded-full border-2 border-purple-950 border-t-fuchsia-400"
+              className="absolute inset-0 rounded-full border-2 border-neutral-800 border-t-orange-500"
               animate={{ rotate: 360 }}
               transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
             />
-            <Boxes
-              size={54}
-              style={{ filter: "drop-shadow(0 0 16px #b33eff)" }}
-            />
+            <img width="50" alt="" src="/casebattle/mark.svg" />
           </div>
-          <motion.h2
+          <motion.div
+            className="text-3xl font-bold"
             key={i}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.1 }}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.13 }}
           >
             {["Hello", "Привет", "Bonjour", "Hola", "こんにちは"][i]}
-          </motion.h2>
+          </motion.div>
           <div className="bg-white/10 w-48">
             <motion.div
-              className="h-1 gradient"
-              initial={{ width: 0 }}
-              animate={{ width: "100%" }}
+              className="h-1 bg-orange-500"
+              initial={{ scaleX: 0 }}
+              style={{ originX: 0 }}
+              animate={{ scaleX: 1 }}
               transition={{ duration: 2, ease: "linear" }}
             />
           </div>
