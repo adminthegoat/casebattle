@@ -768,7 +768,7 @@ td p {
   }
   .balance {
     padding-left: 6px;
-    gap: 3px;
+    gap: 9px;
   }
   .picker {
     font-size: 12px;
@@ -795,18 +795,27 @@ td p {
     align-content: center;
   }
   .picker:before {
+    position: absolute;
+    top: 4px;
+    z-index: 1;
+    pointer-events: none;
     white-space: nowrap;
     line-height: 1;
   }
   .picker select {
-    min-height: 24px;
+    min-height: 44px;
+    padding-top: 10px;
     line-height: 1.3;
   }
   .picker svg {
-    bottom: 4px;
+    bottom: 9px;
   }
   .tools {
     flex-wrap: wrap;
     justify-content: end;
   }
+}
+
+body:has(.splash) .hero :is(.cover, .copy) {
+  animation: none;
 }
