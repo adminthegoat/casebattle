@@ -22,34 +22,48 @@ export default function Splash() {
   }, []);
   if (i < 0) return null;
   return (
-    <AnimatePresence>
-      {i < 5 && (
-        <motion.div
-          className="splash"
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35 }}
-        >
-          <motion.span
-            key={i}
-            initial={{ opacity: 0, y: 8, filter: "blur(5px)" }}
-            animate={{
-              opacity: [0, 1, 1, 0],
-              y: [8, 0, 0, -5],
-              filter: ["blur(5px)", "blur(0px)", "blur(0px)", "blur(3px)"],
-            }}
-            transition={{ duration: 0.4, times: [0, 0.25, 0.82, 1] }}
+    <div className={i < 5 ? "intro-running" : undefined}>
+      <AnimatePresence>
+        {i < 5 && (
+          <motion.div
+            className="splash"
+            role="region"
+            aria-label="Загрузка Astra Battle"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
           >
-            {words[i]}
-          </motion.span>
-          <div>
-            <motion.div
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 2, ease: "easeInOut" }}
-            />
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            <motion.span
+              aria-hidden="true"
+              key={i}
+              initial={{
+                opacity: i ? 0 : 1,
+                y: i ? 8 : 0,
+                filter: i ? "blur(5px)" : "blur(0px)",
+              }}
+              animate={{
+                opacity: [i ? 0 : 1, 1, 1, 0],
+                y: [i ? 8 : 0, 0, 0, -5],
+                filter: [
+                  i ? "blur(5px)" : "blur(0px)",
+                  "blur(0px)",
+                  "blur(0px)",
+                  "blur(3px)",
+                ],
+              }}
+              transition={{ duration: 0.4, times: [0, 0.25, 0.82, 1] }}
+            >
+              {words[i]}
+            </motion.span>
+            <div>
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 2, ease: "easeInOut" }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
