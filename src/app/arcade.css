@@ -467,6 +467,7 @@ dialog:has(.caseRoom) {
   color: var(--muted);
 }
 .aqua {
+  overflow: clip;
   position: relative;
   width: min(100%, 400px);
   margin: auto;

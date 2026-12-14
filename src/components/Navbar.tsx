@@ -39,7 +39,11 @@ export default function Navbar() {
     useStore.persist.rehydrate();
     refresh();
     const tap = (e: MouseEvent) => {
-      if (e.target instanceof Element && e.target.closest("button,a"))
+      if (
+        e
+          .composedPath()
+          .some((node) => node instanceof Element && node.matches("button,a"))
+      )
         sound("click");
     };
     document.addEventListener("click", tap);
