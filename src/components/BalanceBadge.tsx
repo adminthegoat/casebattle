@@ -3,20 +3,19 @@ import { useState } from "react";
 import { Plus, ChevronDown, Check } from "lucide-react";
 import { useBalance } from "@/hooks/useBalance";
 import { Currency, useStore } from "@/lib/store";
-import { currencies, amount, rates, units, useMoney } from "@/lib/money";
+import { useMarket } from "@/lib/items";
+import { currencies, amount, units, useMoney } from "@/lib/money";
 import Modal from "./Modal";
 export function Wallet({ compact = false }: { compact?: boolean }) {
-  const [open, set] = useState(false),
+  const { rates, fx } = useMarket(),
+    [open, set] = useState(false),
     [raw, edit] = useState(""),
     [paid, done] = useState(0),
     s = useStore(),
     money = useMoney(),
     c = s.currency;
-  const sum = Number(raw.replace(",", ".")) * rates[c],
-    valid =
-      sum >= 1 &&
-      sum <= 100000 &&
-      Math.abs(sum * 100 - Math.round(sum * 100)) < 1e-6;
+  const sum = Math.round(Number(raw.replace(",", ".")) * rates[c] * 100) / 100,
+    valid = sum >= 1 && sum <= 100000 && /^\d+(?:[.,]\d{1,5})?$/.test(raw);
   function change(u: Currency) {
     s.change(u);
     edit(String(amount(500, u)));
@@ -25,7 +24,7 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
     <>
       <button
         className={compact ? "fund" : "btn"}
-        aria-label="Пополнить демобаланс"
+        aria-label="Пополнить баланс"
         onClick={() => {
           change(c);
           done(0);
@@ -36,7 +35,7 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
         {!compact && "Пополнить"}
       </button>
       {open && (
-        <Modal title="Демопополнение" close={() => set(false)}>
+        <Modal title="Пополнение" close={() => set(false)}>
           {paid ? (
             <div role="status" className="text-center">
               <Check className="mx-auto" size={44} />
@@ -57,7 +56,7 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
                 }
               }}
             >
-              <p>Деньги не списываются. Вывести демобаланс нельзя.</p>
+              <p>Игровой баланс. Без списаний и вывода средств.</p>
               <div className="row">
                 {currencies.map((x) => (
                   <button
@@ -84,15 +83,20 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
               </label>
               <p id="limit">
                 {valid
-                  ? "Демо-курс · 1 TON = 200 ₽ = 100 Stars"
+                  ? (fx ? "" : "Резервный курс · ") +
+                    "1 TON ≈ " +
+                    rates.TON.toFixed(2) +
+                    " ₽ ≈ " +
+                    (rates.TON / rates.Stars).toFixed(2) +
+                    " Stars"
                   : "Введите от " +
                     money(1) +
                     " до " +
                     money(100000) +
-                    " с точностью до копейки"}
+                    " (до 5 знаков после запятой)"}
               </p>
               <div className="row">
-                {[100, 500, 1000].map((v) => (
+                {[500, 2500, 10000].map((v) => (
                   <button
                     className="chip"
                     type="button"
@@ -121,7 +125,7 @@ export default function BalanceBadge() {
     <div className="balance">
       <label className="picker">
         <select
-          aria-label="Валюта демобаланса"
+          aria-label="Валюта баланса"
           value={s.currency}
           onChange={(e) => s.change(e.target.value as Currency)}
         >

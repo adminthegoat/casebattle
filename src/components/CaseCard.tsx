@@ -1,12 +1,14 @@
 "use client";
-import { cases } from "@/lib/cases";
-import { tiers, colors, Item } from "@/lib/items";
+import { useCases, groups } from "@/lib/cases";
+import { Item } from "@/lib/items";
 import { drop } from "@/lib/rng";
 import { useStore } from "@/lib/store";
 import { useMoney } from "@/lib/money";
 import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpDown } from "lucide-react";
 import Link from "next/link";
+import Gift from "./Gift";
 import Modal from "./Modal";
 import ItemRarity from "./ItemRarity";
 import { Wallet } from "./BalanceBadge";
@@ -17,33 +19,50 @@ export function Chest({ index }: { index: number }) {
       key={index}
       style={{
         backgroundPosition:
-          ((index % 4) * 100) / 3 + "% " + (index < 4 ? 0 : 100) + "%",
+          ((index % 4) * 100) / 3 + "% " + Math.floor(index / 4) * 50 + "%",
       }}
     />
   );
 }
 export default function Catalog({ home = false }) {
-  const [i, pick] = useState(-1),
+  const cases = useCases(),
+    [group, filter] = useState("Все"),
+    [i, pick] = useState(-1),
     [item, set] = useState<Item>(),
+    [reel, spin] = useState<Item[]>([]),
     [reverse, sort] = useState(false),
     s = useStore(),
     c = cases[i],
     money = useMoney(),
-    Heading = home ? "h2" : "h1";
+    Heading = home ? "h2" : "h1",
+    reduce = useReducedMotion();
   function open() {
-    if (!s.deduct(c.price)) return;
-    const x = drop(c.rates);
+    if (reel.length || !s.deduct(c.price)) return;
+    const x = drop(c);
     s.addItem(x);
     s.logBet(c.name, c.price, x.value);
     set(x);
+    if (!s.fast && !reduce)
+      spin([
+        ...Array.from(
+          { length: 15 },
+          () => c.pool[Math.floor(Math.random() * c.pool.length)],
+        ),
+        x,
+        ...c.pool.slice(0, 3),
+      ]);
   }
+  const list =
+    home && group === "Все"
+      ? [cases[0], cases[1], cases[5], cases[8]]
+      : cases.filter((x) => group === "Все" || x.group === group);
   return (
     <>
       <div className="heading between">
-        <Heading>{home ? "Подборка кейсов" : "Все кейсы"}</Heading>
+        <Heading>{home ? "Кейсы" : "Все кейсы"}</Heading>
         {home ? (
           <Link href="/cases">
-            Все кейсы <ArrowRight size={18} />
+            Все кейсы <ArrowRight size={17} />
           </Link>
         ) : (
           <button onClick={() => sort(!reverse)}>
@@ -52,35 +71,52 @@ export default function Catalog({ home = false }) {
           </button>
         )}
       </div>
+      <div className="categories">
+        {groups.map((g) => (
+          <button
+            key={home && g === "Все" ? "Выбор" : g}
+            aria-pressed={g === group}
+            onClick={() => filter(g)}
+          >
+            {home && g === "Все" ? "Выбор" : g}
+          </button>
+        ))}
+      </div>
       <div className="catalog">
-        {cases.slice(0, home ? 4 : 8).map((_, j) => {
-          const k = reverse ? 7 - j : j,
-            a = cases[k];
-          return (
-            <button
-              key={a.name}
-              className="chest"
-              onClick={() => {
-                pick(k);
-                set(undefined);
-              }}
-              style={{ "--tint": a.color } as React.CSSProperties}
-            >
-              <span className="serial">CB / 0{k + 1}</span>
-              <Chest index={k} />
-              <span className="between">
-                {a.name}
-                <b>{money(a.price)}</b>
-              </span>
-            </button>
-          );
-        })}
+        {(reverse ? list.reverse() : list).slice(0, home ? 4 : 12).map((a) => (
+          <button
+            key={a.name}
+            className="chest"
+            onClick={() => {
+              pick(a.index);
+              set(undefined);
+              spin([]);
+            }}
+          >
+            <Chest index={a.index} />
+            <span>{a.name}</span>
+            <b>{money(a.price)}</b>
+          </button>
+        ))}
       </div>
       {c && (
         <Modal title={c.name} close={() => pick(-1)}>
-          {item ? (
+          {reel.length ? (
+            <div className="roll" role="status" aria-label="Открываем кейс">
+              <motion.div
+                initial={{ x: -50 }}
+                animate={{ x: -1550 }}
+                transition={{ duration: 1.85, ease: [0.15, 0.63, 0.16, 1] }}
+                onAnimationComplete={() => spin([])}
+              >
+                {reel.map((a, k) => (
+                  <Gift key={k} item={a} />
+                ))}
+              </motion.div>
+            </div>
+          ) : item ? (
             <div className="reward" role="status" key={s.inventory.length}>
-              <ItemRarity item={item} />
+              <ItemRarity play={!s.fast} item={item} />
               <Link className="underline" href="/profile">
                 В инвентаре
               </Link>
@@ -88,18 +124,15 @@ export default function Catalog({ home = false }) {
           ) : (
             <Chest index={i} />
           )}
-          {c.rates.map((r, j) => (
-            <div className="between py-1" key={j}>
-              <span>
-                <i style={{ background: colors[j] }} />
-                {tiers[j]}
-              </span>
-              <span>{r}%</span>
-            </div>
-          ))}
-          {s.balance >= c.price ? (
-            <button className="btn w-full mt-5" onClick={open}>
-              Открыть {item ? "ещё " : ""}за {money(c.price)}
+          {reel.length || s.balance >= c.price ? (
+            <button
+              className="btn w-full my-4"
+              disabled={!!reel.length}
+              onClick={open}
+            >
+              {reel.length
+                ? "Открываем…"
+                : "Открыть " + (item ? "ещё " : "") + "за " + money(c.price)}
             </button>
           ) : (
             <div className="row">
@@ -107,6 +140,19 @@ export default function Catalog({ home = false }) {
               <Wallet />
             </div>
           )}
+          <details>
+            <summary>Содержимое и шансы · {c.pool.length}</summary>
+            {c.pool.map((x, j) => (
+              <div className="between odds" key={x.id}>
+                <Gift item={x} small />
+                <span>
+                  {x.name}
+                  <p>{money(x.value)}</p>
+                </span>
+                <b>{c.odds[j].toFixed(2)}%</b>
+              </div>
+            ))}
+          </details>
         </Modal>
       )}
     </>

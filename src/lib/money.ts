@@ -1,17 +1,20 @@
 import { Currency, useStore } from "./store";
-export const rates = { RUB: 1, TON: 200, Stars: 2 };
+import { useMarket } from "./items";
 export const units = { RUB: "₽", TON: "TON", Stars: "Stars" };
-export const currencies = Object.keys(rates) as Currency[];
+export const currencies = Object.keys(units) as Currency[];
 export const amount = (n: number, c: Currency) =>
-  Number((n / rates[c]).toFixed(6));
+  Number((n / useMarket.getState().rates[c]).toFixed(5));
 export function format(n: number, c: Currency) {
   return (
-    amount(n, c).toLocaleString("ru-RU", { maximumFractionDigits: 6 }) +
-    " " +
+    amount(n, c).toLocaleString("ru-RU", {
+      maximumFractionDigits: c === "TON" ? 4 : 2,
+    }) +
+    "\u00a0" +
     units[c]
   );
 }
 export function useMoney() {
   const c = useStore((s) => s.currency);
+  useMarket((m) => m.rates);
   return (n: number) => format(n, c);
 }

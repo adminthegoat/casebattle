@@ -1,11 +1,13 @@
 "use client";
 import { useMoney } from "@/lib/money";
 import { useState } from "react";
-import { amount, rates, units } from "@/lib/money";
+import { useMarket } from "@/lib/items";
+import { amount, units } from "@/lib/money";
 import { Bomb, Gem } from "lucide-react";
 import { useStore } from "@/lib/store";
 export default function MinesGrid() {
-  const money = useMoney(),
+  const rates = useMarket((m) => m.rates),
+    money = useMoney(),
     s = useStore(),
     [stake, bet] = useState(20),
     [raw, edit] = useState<string | null>(null),
@@ -92,9 +94,9 @@ export default function MinesGrid() {
               }
             >
               {safe.includes(i) ? (
-                <Gem color="#22c55e" />
+                <Gem color="currentColor" />
               ) : !active && bombs.includes(i) ? (
-                <Bomb color="#ef4444" />
+                <Bomb color="currentColor" />
               ) : (
                 "·"
               )}

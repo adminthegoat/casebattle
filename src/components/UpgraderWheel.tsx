@@ -3,11 +3,15 @@ import { useMoney } from "@/lib/money";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { items } from "@/lib/items";
+import Gift from "./Gift";
+import { useMarket } from "@/lib/items";
+import { useReducedMotion } from "framer-motion";
 import { seed, roll, hash } from "@/lib/rng";
 import { useStore } from "@/lib/store";
 export default function UpgraderWheel() {
-  const money = useMoney(),
+  const items = useMarket((s) => s.items),
+    reduce = useReducedMotion(),
+    money = useMoney(),
     s = useStore(),
     [i, pick] = useState(-1),
     [j, target] = useState(6),
@@ -16,6 +20,7 @@ export default function UpgraderWheel() {
     [client, input] = useState("player"),
     [result, set] = useState(""),
     [angle, spin] = useState(0),
+    [last, keep] = useState(0),
     [busy, lock] = useState(false),
     [frozen, freeze] = useState<typeof s.inventory>([]),
     [proof, record] = useState("");
@@ -27,10 +32,14 @@ export default function UpgraderWheel() {
   }, [secret]);
   const inventory = busy ? frozen : s.inventory,
     x = inventory[i],
-    cost = x?.value || 10,
-    y = items[j],
+    cost = x?.value || 250,
+    y =
+      items[j]?.value > cost
+        ? items[j]
+        : items.find((t) => t.value > cost) || items[items.length - 1],
     chance = (0.95 * cost) / y.value;
   async function play() {
+    keep(chance);
     freeze(s.inventory);
     lock(true);
     set("");
@@ -45,26 +54,33 @@ export default function UpgraderWheel() {
     if (won) s.addBalance(y.value);
     s.logBet("Апгрейд", cost, won ? y.value : 0);
     spin((a) => 360 * (Math.floor(a / 360) + 5) + 360 * r);
-    setTimeout(() => {
-      set(won ? "Выигрыш " + money(y.value) : "Ставка проиграна");
-      record(
-        "Предыдущий хеш " +
-          commit +
-          " • SHA-256(" +
-          secret +
-          ":" +
-          client +
-          ") → первые 13 цифр в hex / 2⁵² = " +
-          r +
-          " • шанс " +
-          chance,
-      );
-      save("");
-      next(seed());
-      pick(-1);
-      if (y.value <= 10) target(6);
-      lock(false);
-    }, 2000);
+    setTimeout(
+      () => {
+        set(
+          won
+            ? "Выигрыш · " + y.name + " · " + money(y.value)
+            : "Ставка проиграна",
+        );
+        record(
+          "Предыдущий хеш " +
+            commit +
+            " • SHA-256(" +
+            secret +
+            ":" +
+            client +
+            ") → первые 13 цифр в hex / 2⁵² = " +
+            r +
+            " • шанс " +
+            chance,
+        );
+        save("");
+        next(seed());
+        pick(-1);
+        target(items.indexOf(y));
+        lock(false);
+      },
+      s.fast || reduce ? 0 : 2050,
+    );
   }
   return (
     <div className="game max-w-xl">
@@ -74,21 +90,34 @@ export default function UpgraderWheel() {
           className="wheel"
           style={{
             background:
-              "conic-gradient(#ff6828 " + chance * 100 + "%,#303044 0)",
+              "conic-gradient(var(--ink) " +
+              (last || chance) * 100 +
+              "%,var(--track) 0)",
           }}
         >
           <motion.div
             className="absolute inset-0"
             animate={{ rotate: angle }}
-            transition={{ duration: 2, ease: "easeOut" }}
+            transition={{
+              duration: s.fast || reduce ? 0 : 2,
+              ease: [0.16, 0.68, 0.1, 1],
+            }}
           >
-            <div className="w-2 h-8 rounded bg-white mx-auto -mt-2" />
+            <div className="needle" />
           </motion.div>
-          <strong>{(chance * 100).toFixed(2)}%</strong>
+          <strong className={busy ? "spinning" : ""}>
+            <Gift key={y.id} item={y} play={!s.fast} />
+            <span>{((last || chance) * 100).toFixed(2)}%</span>
+          </strong>
         </div>
         <p role="status">
-          {result || "При успехе цена цели зачисляется на баланс"}
+          {busy
+            ? "Определяем результат…"
+            : result || "При успехе цена цели зачисляется на баланс"}
         </p>
+        {!busy && result && (
+          <p>Следующий шанс · {(chance * 100).toFixed(2)}%</p>
+        )}
         <fieldset disabled={busy} className="my-4 space-y-3">
           <label>
             Ставка
@@ -96,17 +125,23 @@ export default function UpgraderWheel() {
               value={i}
               onChange={(e) => {
                 const k = +e.target.value;
+                keep(0);
+                set("");
                 pick(k);
                 target(
                   items.findIndex(
-                    (t) => t.value > (s.inventory[k]?.value || 10),
+                    (t) => t.value > (s.inventory[k]?.value || 250),
                   ),
                 );
               }}
             >
-              <option value="-1">{money(10)}</option>
+              <option value="-1">{money(250)}</option>
               {inventory.map((a, k) => (
-                <option key={k} disabled={a.value >= 1500} value={k}>
+                <option
+                  key={k}
+                  disabled={a.value >= items[items.length - 1].value}
+                  value={k}
+                >
                   {a.name} · {money(a.value)}
                 </option>
               ))}
@@ -114,7 +149,14 @@ export default function UpgraderWheel() {
           </label>
           <label>
             Цель
-            <select value={j} onChange={(e) => target(+e.target.value)}>
+            <select
+              value={items.indexOf(y)}
+              onChange={(e) => {
+                keep(0);
+                set("");
+                target(+e.target.value);
+              }}
+            >
               {items.map(
                 (a, k) =>
                   a.value > cost && (
@@ -127,12 +169,12 @@ export default function UpgraderWheel() {
           </label>
           <button
             className="btn"
-            disabled={!commit || (!x && s.balance < 10)}
+            disabled={y.value <= cost || !commit || (!x && s.balance < 250)}
             onClick={play}
           >
             {busy
               ? "Крутим…"
-              : !x && s.balance < 10
+              : !x && s.balance < 250
                 ? "Пополните баланс"
                 : "Улучшить"}
           </button>

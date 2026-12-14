@@ -1,44 +1,38 @@
-import {
-  Zap,
-  Snowflake,
-  Flame,
-  Orbit,
-  Crown,
-  Skull,
-  Diamond,
-  Sun,
-} from "lucide-react";
-export const cases = [
-  "Voltage",
-  "Frostbite",
-  "Inferno",
-  "Riot",
-  "Royalty",
-  "Venom",
-  "Prism",
-  "Chrome",
-].map((name, i) => ({
-  name,
-  icon: [Zap, Snowflake, Flame, Orbit, Crown, Skull, Diamond, Sun][i],
-  color: [
-    "#ffd236",
-    "#24cbff",
-    "#ff5835",
-    "#ff41ab",
-    "#ffb627",
-    "#40ee90",
-    "#647aff",
-    "#ff8734",
-  ][i],
-  price: [10, 20, 35, 50, 80, 120, 180, 250][i],
-  rates: [
-    [84, 14, 1.8, 0.18, 0.02],
-    [58, 34, 7, 0.9, 0.1],
-    [37, 41, 18, 3.7, 0.3],
-    [23, 40, 29, 7, 1],
-    [12, 31, 42, 13, 2],
-    [8, 23, 43, 22, 4],
-    [4, 16, 40, 32, 8],
-    [2, 9, 35, 40, 14],
-  ][i],
-}));
+import { useMarket } from "./items";
+export const groups = ["Все", "Старт", "Фантазия", "Премиум"];
+const names = [
+  "Облако",
+  "Астрокот",
+  "Сюрприз",
+  "Иней",
+  "Полночь",
+  "Фантом",
+  "Лунный заяц",
+  "Медвежонок",
+  "Корона",
+  "Валькирия",
+  "Дракон",
+  "Сверхновая",
+];
+export function useCases() {
+  const items = useMarket((s) => s.items);
+  return names.map((name, i) => {
+    const start = [0, 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99][i];
+    const pool = items.slice(start, i === 11 ? undefined : start + 12);
+    const rates = pool.map((_, j) => Math.pow(0.76, j));
+    const total = rates.reduce((a, b) => a + b, 0);
+    const odds = rates.map((r) => (100 * r) / total);
+    const price = Math.round(
+      pool.reduce((s, x, j) => s + (x.value * odds[j]) / 100, 0) * 1.035,
+    );
+    return {
+      name,
+      index: i,
+      group: groups[1 + Math.floor(i / 4)],
+      price,
+      pool,
+      odds,
+    };
+  });
+}
+export type Box = ReturnType<typeof useCases>[number];

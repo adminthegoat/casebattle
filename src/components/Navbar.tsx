@@ -8,10 +8,14 @@ import {
   Bomb,
   Sun,
   Moon,
-  LayoutGrid,
+  House,
+  Gift,
+  Zap,
 } from "lucide-react";
 import { useEffect } from "react";
+import { motion } from "framer-motion";
 import { useStore } from "@/lib/store";
+import { refresh } from "@/lib/items";
 import BalanceBadge from "./BalanceBadge";
 import { Avatar } from "./Identity";
 export default function Navbar() {
@@ -19,46 +23,71 @@ export default function Navbar() {
     s = useStore();
   useEffect(() => {
     useStore.persist.rehydrate();
+    refresh();
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("light", s.light);
-  }, [s.light]);
+    document.documentElement.classList.toggle("fast", s.fast);
+  }, [s.light, s.fast]);
   return (
-    <header className="nav">
-      <div className="wrap between">
-        <Link aria-label="CaseBattle" className="brand" href="/">
-          <img src="/casebattle/mark.svg" alt="" />
-          CASEBATTLE
-        </Link>
-        <nav>
-          {["Главная", "Кейсы", "Батлы", "Апгрейд", "Мины"].map((n, i) => {
-            const Icon = [LayoutGrid, Box, Swords, ChevronsUp, Bomb][i],
-              href = ["/", "/cases", "/battle", "/upgrader", "/mines"][i];
-            return (
-              <Link
-                key={n}
-                aria-current={
-                  (path.replace(/\/$/, "") || "/") === href ? "page" : undefined
-                }
-                href={href}
-              >
-                <Icon size={18} />
-                {n}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="tools">
-          <button aria-label="Сменить тему" className="icon" onClick={s.toggle}>
-            {s.light ? <Moon size={19} /> : <Sun size={19} />}
-          </button>
-          <span className="demo">ДЕМО</span>
-          <BalanceBadge />
-          <Link aria-label="Профиль" href="/profile">
-            <Avatar />
+    <>
+      <header>
+        <div className="wrap between">
+          <Link className="brand" href="/" aria-label="Astra Battle">
+            <img src="/casebattle/mark.svg" alt="" />
+            <span>Astra Battle</span>
           </Link>
+          <div className="tools">
+            <button
+              className="speed"
+              aria-pressed={s.fast}
+              aria-label="Быстро — пропуск анимаций"
+              title="Быстрый режим"
+              onClick={s.setFast}
+            >
+              <Zap size={17} fill={s.fast ? "currentColor" : "none"} />
+              <span>Быстро</span>
+            </button>
+            <button
+              className="icon"
+              aria-label="Сменить тему"
+              onClick={s.toggle}
+            >
+              {s.light ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+            <BalanceBadge />
+            <Link aria-label="Профиль" href="/profile">
+              <Avatar />
+            </Link>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      <nav aria-label="Разделы">
+        {["Главная", "Кейсы", "Батлы", "Апгрейд", "Мины", "NFT"].map((n, i) => {
+          const Icon = [House, Box, Swords, ChevronsUp, Bomb, Gift][i],
+            href = ["/", "/cases", "/battle", "/upgrader", "/mines", "/gifts"][
+              i
+            ],
+            active = (path.replace(/\/$/, "") || "/") === href;
+          return (
+            <Link
+              key={n}
+              aria-current={active ? "page" : undefined}
+              href={href}
+            >
+              {active && (
+                <motion.span
+                  layoutId="tab"
+                  className="bubble"
+                  transition={{ type: "spring", stiffness: 450, damping: 33 }}
+                />
+              )}
+              <Icon size={20} />
+              {n}
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

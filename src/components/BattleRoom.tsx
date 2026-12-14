@@ -2,7 +2,7 @@
 import { useMoney } from "@/lib/money";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { cases } from "@/lib/cases";
+import { useCases } from "@/lib/cases";
 import { players } from "@/lib/flags";
 import { drop } from "@/lib/rng";
 import { Item } from "@/lib/items";
@@ -10,7 +10,8 @@ import { useStore } from "@/lib/store";
 import ItemRarity from "./ItemRarity";
 import { Chest } from "./CaseCard";
 export default function BattleRoom() {
-  const money = useMoney(),
+  const cases = useCases(),
+    money = useMoney(),
     s = useStore(),
     [i, choose] = useState(0),
     [n, count] = useState(2),
@@ -21,7 +22,7 @@ export default function BattleRoom() {
   const pot = loot.reduce((a, x) => a + x.value, 0);
   function play() {
     if (!s.deduct(c.price)) return;
-    const draws = players.slice(0, n).map(() => drop(c.rates)),
+    const draws = players.slice(0, n).map(() => drop(c)),
       max = Math.max(...draws.map((x) => x.value)),
       ties = draws
         .map((x, j) => (x.value === max ? j : -1))
@@ -31,7 +32,7 @@ export default function BattleRoom() {
     s.addBalance(pay);
     s.logBet("Батл", c.price, pay);
     reveal(draws);
-    setTimeout(() => winner(w), 1400);
+    setTimeout(() => winner(w), s.fast ? 0 : 1400);
   }
   return (
     <div className="game">
@@ -89,12 +90,12 @@ export default function BattleRoom() {
                     <motion.div
                       initial={{ rotateY: 900 }}
                       animate={{ rotateY: 0 }}
-                      transition={{ duration: 1.4 }}
+                      transition={{ duration: s.fast ? 0 : 1.4 }}
                     >
                       {win < 0 ? (
                         <Chest index={i} />
                       ) : (
-                        <ItemRarity item={loot[j]} />
+                        <ItemRarity play={!s.fast} item={loot[j]} />
                       )}
                     </motion.div>
                   ) : (

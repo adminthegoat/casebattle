@@ -4,6 +4,8 @@ import { Item } from "./items";
 type Bet = { game: string; stake: number; payout: number; time: string };
 export type Currency = "RUB" | "TON" | "Stars";
 type State = {
+  fast: boolean;
+  setFast: () => void;
   currency: Currency;
   change: (c: Currency) => void;
   balance: number;
@@ -21,6 +23,8 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       balance: 1000,
+      fast: false,
+      setFast: () => set({ fast: !get().fast }),
       currency: "RUB",
       change: (currency) => set({ currency }),
       inventory: [],

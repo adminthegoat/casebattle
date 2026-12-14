@@ -25,7 +25,7 @@ export default function Page() {
           </div>
         </div>
         <div>
-          <p>Демобаланс</p>
+          <p>Баланс</p>
           <h2>{money(s.balance)}</h2>
         </div>
         <Wallet />

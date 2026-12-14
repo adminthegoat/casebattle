@@ -1,8 +1,8 @@
-import { items } from "./items";
-export function drop(rates: number[]) {
+import type { Box } from "./cases";
+export function drop({ pool, odds: rates }: Box) {
   let r = Math.random() * 100;
   let t = rates.findIndex((w) => (r -= w) < 0);
-  return items[(t < 0 ? 4 : t) * 3 + Math.floor(Math.random() * 3)];
+  return pool[t < 0 ? pool.length - 1 : t];
 }
 export function seed() {
   return crypto.randomUUID();
