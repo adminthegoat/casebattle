@@ -2,12 +2,13 @@ import "@fontsource-variable/manrope";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./globals.css";
 import "./arcade.css";
+import "./motion.css";
 import Navbar from "@/components/Navbar";
 import Splash from "@/components/Splash";
 import Identity from "@/components/Identity";
 export const metadata = {
   title: "Astra Battle — Telegram Gifts",
-  description: "Кейсы, батлы, апгрейд и мины с виртуальным балансом",
+  description: "Кейсы, ракетка, апгрейд и мины с виртуальным балансом",
   icons: { icon: "/casebattle/mark.svg" },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

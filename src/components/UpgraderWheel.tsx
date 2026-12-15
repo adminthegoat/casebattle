@@ -47,7 +47,7 @@ function Wheel({
         {[-1, 1].map((d) => (
           <g
             key={d}
-            transform={"translate(160 160) scale(" + d + " 1) rotate(-90)"}
+            transform={"translate(160 160) scale(" + d + " 1) rotate(90)"}
           >
             <motion.circle
               cx="0"
@@ -72,25 +72,25 @@ function Wheel({
             />
           </g>
         ))}
-        {Array.from({ length: 50 }, (_, i) => (
+        {Array.from({ length: 100 }, (_, i) => (
           <path
             key={i}
             d={i % 5 ? "M160 43v4" : "M160 43v9"}
             stroke="currentColor"
             opacity={i % 5 ? 0.35 : 0.8}
-            transform={"rotate(" + 7.2 * i + " 160 160)"}
+            transform={"rotate(" + 3.6 * i + " 160 160)"}
           />
         ))}
-        {Array.from({ length: 10 }, (_, i) => (
+        {Array.from({ length: 20 }, (_, i) => (
           <text
             key={i}
             fontSize="11"
             fill="currentColor"
             textAnchor="middle"
-            x={160 + 148 * Math.sin((i * Math.PI) / 5)}
-            y={164 - 148 * Math.cos((i * Math.PI) / 5)}
+            x={160 + 148 * Math.sin((i * Math.PI) / 10)}
+            y={164 - 148 * Math.cos((i * Math.PI) / 10)}
           >
-            {Math.min(i, 10 - i) * 10}%
+            {100 - Math.min(i, 20 - i) * 10}%
           </text>
         ))}
       </svg>
@@ -207,7 +207,7 @@ export default function UpgraderWheel() {
     if (won) s.addItem(gift);
     s.logBet("Апгрейд · " + gift.name, cost, won ? gift.value : 0);
     sound("roll");
-    spin((a) => 360 * (Math.ceil(a / 360) + 5 + r - 0.5));
+    spin((a) => 360 * (Math.ceil(a / 360) + 5 + r));
     setTimeout(
       () => {
         sound(won ? "win" : "lose");
@@ -413,8 +413,8 @@ export default function UpgraderWheel() {
         <summary>Как считается шанс</summary>
         <p>
           Шанс = 95% × ставка / цена подарка. Кнопки выбирают ближайшую
-          доступную цену. Синий сектор симметричен относительно нуля. При успехе
-          подарок поступит в инвентарь.
+          доступную цену. Синий сектор симметричен относительно нижней отметки
+          0%. При успехе подарок поступит в инвентарь.
         </p>
         <p>Хеш SHA-256 {commit}</p>
         <label>

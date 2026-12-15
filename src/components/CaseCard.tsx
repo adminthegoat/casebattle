@@ -20,12 +20,13 @@ export function Chest({ index }: { index: number }) {
   return (
     <div
       className={"caseArt " + (classic ? "classic" : "themed")}
+      data-case={index}
       key={index}
       style={{
         backgroundPosition:
           ((n % cols) * 100) / (cols - 1) +
           "% " +
-          Math.floor(n / cols) * (classic ? 50 : 25) +
+          Math.floor(n / cols) * (classic ? 100 / 3 : 25) +
           "%",
       }}
     />

@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Plus, ChevronDown, Check } from "lucide-react";
+import { Plus, ChevronDown, Check, Star, RussianRuble } from "lucide-react";
 import { useBalance } from "@/hooks/useBalance";
 import { Currency, useStore } from "@/lib/store";
 import { useMarket } from "@/lib/items";
-import { currencies, amount, units, useMoney } from "@/lib/money";
+import { format, currencies, amount, units, useMoney } from "@/lib/money";
 import Modal from "./Modal";
 export function Wallet({ compact = false }: { compact?: boolean }) {
   const { rates, fx } = useMarket(),
@@ -66,6 +66,7 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
                     key={x}
                     onClick={() => change(x)}
                   >
+                    <CurrencyIcon c={x} />
                     {x === "Stars" ? "Звёзды" : x}
                   </button>
                 ))}
@@ -117,26 +118,64 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
     </>
   );
 }
+function CurrencyIcon({ c }: { c: Currency }) {
+  return (
+    <span aria-hidden className={"cashIcon " + c}>
+      {c === "RUB" ? (
+        <RussianRuble size={15} />
+      ) : c === "Stars" ? (
+        <Star size={16} fill="currentColor" />
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 20 20">
+          <path
+            d="M4 3H16Q19 3 17 6L10 17 3 6Q1 3 4 3M10 3V17"
+            stroke="white"
+            fill="none"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </span>
+  );
+}
 export default function BalanceBadge() {
+  const [open, set] = useState(false);
   const balance = useBalance(),
     s = useStore(),
     money = useMoney();
   return (
     <div className="balance">
-      <label className="picker">
-        <select
-          aria-label="Валюта баланса"
-          value={s.currency}
-          onChange={(e) => s.change(e.target.value as Currency)}
-        >
-          {currencies.map((c) => (
-            <option key={c} value={c}>
-              {c === s.currency ? money(balance) : c === "Stars" ? "Звёзды" : c}
-            </option>
-          ))}
-        </select>
+      <button
+        className="cashPicker"
+        aria-label={"Валюта баланса, " + money(balance)}
+        aria-haspopup="dialog"
+        onClick={() => set(true)}
+      >
+        <CurrencyIcon c={s.currency} />
+        <span>{money(balance).split("\u00a0" + units[s.currency])[0]}</span>
         <ChevronDown size={15} />
-      </label>
+      </button>
+      {open && (
+        <Modal title="Валюта баланса" close={() => set(false)}>
+          {currencies.map((c) => (
+            <button
+              key={c}
+              className="cashOption"
+              aria-pressed={s.currency === c}
+              onClick={() => {
+                s.change(c);
+                set(false);
+              }}
+            >
+              <CurrencyIcon c={c} />
+              {c === "Stars" ? "Звёзды" : c}
+              <span>{format(balance, c)}</span>
+              {s.currency === c && <Check size={18} />}
+            </button>
+          ))}
+        </Modal>
+      )}
       <Wallet compact />
     </div>
   );

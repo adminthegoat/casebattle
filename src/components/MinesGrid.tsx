@@ -1,4 +1,6 @@
 "use client";
+import { Burst } from "./Solid";
+
 import { sound } from "@/lib/audio";
 import { useMoney } from "@/lib/money";
 import { useEffect, useState } from "react";
@@ -13,7 +15,10 @@ export default function MinesGrid() {
     [stake, bet] = useState(20),
     [raw, edit] = useState<string | null>(null),
     [currency, remember] = useState(s.currency),
-    [n, count] = useState(3),
+    [field, count] = useState("3"),
+    n = Number(field),
+    valid = /^([1-9]|1\d|2[0-4])$/.test(field),
+    [hit, explode] = useState(-1),
     [bombs, place] = useState<number[]>([]),
     [safe, show] = useState<number[]>([]),
     [status, set] = useState(""),
@@ -25,7 +30,7 @@ export default function MinesGrid() {
     if (data) {
       const r = JSON.parse(data);
       bet(r.stake);
-      count(r.n);
+      count(String(r.n));
       place(r.bombs);
       show(r.safe);
       set("Playing");
@@ -39,7 +44,8 @@ export default function MinesGrid() {
       );
   }, [active, stake, n, bombs, safe]);
   function start() {
-    if (!s.deduct(stake)) return;
+    if (!valid || !s.deduct(stake)) return;
+    explode(-1);
     const a = Array.from({ length: 25 }, (_, i) => i);
     for (let i = 24; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -84,19 +90,25 @@ export default function MinesGrid() {
             />
           </label>
           <label>
-            Мин
-            <select
+            Мины · 1–24
+            <input
+              inputMode="numeric"
+              placeholder="1–24"
+              value={field}
               disabled={active}
-              value={n}
-              onChange={(e) => count(+e.target.value)}
-            >
-              {Array.from({ length: 24 }, (_, i) => (
-                <option key={i}>{i + 1}</option>
-              ))}
-            </select>
+              aria-invalid={!valid}
+              onChange={(e) => {
+                count(e.target.value);
+                place([]);
+                show([]);
+                set("");
+                explode(-1);
+              }}
+            />
           </label>
         </div>
-        <div className="grid grid-cols-5 gap-2 my-5">
+        <div className="grid grid-cols-5 gap-2 my-5 relative">
+          {status && !active && hit < 0 && <Burst win />}
           {Array.from({ length: 25 }, (_, i) => (
             <button
               aria-label={
@@ -113,7 +125,7 @@ export default function MinesGrid() {
               disabled={!active || safe.includes(i)}
               onClick={() =>
                 bombs.includes(i)
-                  ? finish(0)
+                  ? (explode(i), finish(0))
                   : (sound("step"),
                     show([...safe, i]),
                     safe.length + 1 === 25 - n &&
@@ -126,9 +138,12 @@ export default function MinesGrid() {
               }
             >
               {safe.includes(i) ? (
-                <Gem color="currentColor" />
+                <Gem color="#26c99d" />
               ) : !active && bombs.includes(i) ? (
-                <Bomb color="currentColor" />
+                <>
+                  <Bomb color="#ff685b" />
+                  {hit === i && <Burst />}
+                </>
               ) : (
                 "·"
               )}
@@ -138,7 +153,12 @@ export default function MinesGrid() {
         <p role="status" className="mb-3">
           {active
             ? safe.length
-              ? mult.toFixed(2) + "×"
+              ? mult.toFixed(2) +
+                "× · Далее " +
+                ((mult * (25 - safe.length)) / (25 - n - safe.length)).toFixed(
+                  2,
+                ) +
+                "×"
               : "Выбери клетку"
             : status || "Открой кристаллы и забери выигрыш"}
         </p>
@@ -153,14 +173,16 @@ export default function MinesGrid() {
         ) : (
           <button
             className="btn"
-            disabled={stake < 1 || stake > s.balance}
+            disabled={!valid || stake < 1 || stake > s.balance}
             onClick={start}
           >
-            {stake < 1
-              ? "Минимум " + money(1)
-              : stake > s.balance
-                ? "Пополните баланс"
-                : "Начать игру"}
+            {!valid
+              ? "Введите от 1 до 24 мин"
+              : stake < 1
+                ? "Минимум " + money(1)
+                : stake > s.balance
+                  ? "Пополните баланс"
+                  : "Начать игру"}
           </button>
         )}
       </div>

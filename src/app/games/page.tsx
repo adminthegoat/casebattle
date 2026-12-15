@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 const games = [
   ["Апгрейд", "upgrader"],
-  ["Батлы", "battle"],
+  ["Ракетка", "rocket"],
   ["Мины", "mines"],
   ["Башня", "tower"],
-  ["Кости", "dice"],
+  ["Кубик", "dice"],
   ["Монетка", "coin"],
 ];
 export default function Page() {
@@ -22,10 +22,18 @@ export default function Page() {
           <Link className="playcard" href={"/" + url} key={n}>
             <div
               className="gameArt"
-              style={{
-                backgroundPosition:
-                  (i % 2) * 100 + "% " + Math.floor(i / 2) * 50 + "%",
-              }}
+              style={
+                i === 1
+                  ? {
+                      background:
+                        "url(/casebattle/rocket.webp) center/contain no-repeat",
+                      mixBlendMode: "normal",
+                    }
+                  : {
+                      backgroundPosition:
+                        (i % 2) * 100 + "% " + Math.floor(i / 2) * 50 + "%",
+                    }
+              }
             />
             <span>{n}</span>
             <ArrowUpRight size={18} />

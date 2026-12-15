@@ -50,7 +50,6 @@ nav a,
 .icon,
 .avatar,
 .balance,
-.picker,
 .btn,
 .row,
 .fund,
@@ -126,17 +125,6 @@ nav a {
   color: var(--ink);
   border-radius: 30px;
 }
-.bubble {
-  position: absolute;
-  inset: 0;
-  border-radius: 30px;
-  background: var(--ink);
-  z-index: -1;
-  box-shadow: 0 1px 10px #0002;
-}
-nav a[aria-current] {
-  color: var(--bg);
-}
 nav a:hover,
 .icon:hover,
 .speed:hover,
@@ -196,31 +184,11 @@ a {
   gap: 10px;
   border-radius: 40px;
 }
-.picker {
-  position: relative;
-  flex: none;
-}
-.picker select {
-  appearance: none;
-  field-sizing: content;
-  background: transparent;
-  width: auto;
-  border: none;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 0 19px 0 0;
-  margin: 0;
-  min-height: 40px;
-}
 option {
   background: var(--card);
   color: var(--ink);
 }
-.picker svg {
-  position: absolute;
-  right: 0;
-  pointer-events: none;
-}
+
 .fund {
   min-width: 32px;
   height: 32px;
@@ -351,7 +319,7 @@ em,
   aspect-ratio: 1;
   width: 76%;
   max-width: 208px;
-  background: url("/casebattle/cases.webp") 0 0/400% 300%;
+  background: url("/casebattle/cases.webp") 0 0/400% 400%;
   mix-blend-mode: screen;
   transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.3, 1.25);
   margin: auto;
@@ -433,7 +401,6 @@ dialog {
   max-height: 92dvh;
 }
 dialog[open],
-.picker select,
 .game,
 .profile,
 .tile svg {
@@ -782,9 +749,7 @@ button[aria-pressed="false"] {
     padding: 0 4px 0 10px;
     gap: 8px;
   }
-  .picker select {
-    font-size: 13px;
-  }
+
   .fund {
     height: 29px;
     min-width: 29px;
@@ -920,7 +885,7 @@ button[aria-pressed="false"] {
   animation: pulse 0.8s ease-in-out infinite alternate;
 }
 .caseArt {
-  clip-path: inset(0 0 0 1.9%);
+  clip-path: inset(0.35%);
 }
 html {
   scroll-padding-bottom: 120px;
@@ -944,9 +909,6 @@ html {
   }
   .balance {
     padding-left: 7px;
-  }
-  .picker select {
-    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

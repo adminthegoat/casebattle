@@ -31,8 +31,7 @@ nav a {
 }
 .light .btn,
 .light .chip[aria-pressed="true"],
-.light .fund,
-.light .bubble {
+.light .fund {
   background: #2855dc;
   color: white;
 }
@@ -340,55 +339,6 @@ dialog:has(.caseRoom) {
   gap: 17px;
   perspective: 500px;
 }
-.throw .gameArt {
-  width: 160px;
-  border-radius: 40px;
-}
-.light .throw .gameArt {
-  mix-blend-mode: normal;
-}
-.throwing > * {
-  animation: toss 1s cubic-bezier(0.22, 0.67, 0.28, 1);
-}
-@keyframes toss {
-  0% {
-    transform: translateY(25px) rotateX(0);
-  }
-  50% {
-    transform: translateY(-30px) rotateX(480deg);
-  }
-  100% {
-    transform: rotateX(720deg);
-  }
-}
-.coin {
-  width: 115px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #fff9cb, #ebaa32);
-  border: 7px double #c48823;
-  color: #693b00;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-  font-weight: 800;
-  box-shadow: 0 6px #aa6516;
-}
-.die {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  width: 83px;
-  aspect-ratio: 1;
-  border-radius: 20px;
-  background: linear-gradient(145deg, #ff4242, #9e0303);
-  padding: 12px;
-  box-shadow: 0 5px #680101;
-}
-.die i {
-  background: #fff;
-  border-radius: 50%;
-}
 .upgrader {
   margin: 12px auto;
 }
@@ -681,14 +631,11 @@ dialog:has(.caseRoom) {
   .flow,
   .level svg,
   .strip.running,
-  .turning .gift,
-  .throwing > * {
+  .turning .gift {
     animation: none;
   }
 }
-.playcard:nth-child(2) .gameArt {
-  clip-path: inset(0 0 10%);
-}
+
 .playcard:nth-child(n + 3):nth-child(-n + 4) .gameArt {
   background-position-y: 45% !important;
 }
@@ -723,4 +670,11 @@ dialog:has(.caseRoom) {
   .spinControls .btn {
     font-size: 13px;
   }
+}
+
+.caseArt[data-case="0"] {
+  filter: sepia(1) saturate(4.5) hue-rotate(291deg) contrast(1.15);
+}
+.caseArt[data-case="13"] {
+  filter: saturate(2.5) contrast(1.12);
 }

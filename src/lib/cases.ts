@@ -8,6 +8,7 @@ export const sections = [
   ["Старт", "Облако", "Астрокот", "Сюрприз", "Иней"],
   ["Фантазия", "Полночь", "Фантом", "Лунный заяц", "Медвежонок"],
   ["Премиум", "Корона", "Валькирия", "Дракон", "Сверхновая"],
+  ["Telegram", "Самолётик", "Звёзды", "TON", "Сердце канала"],
 ];
 export type Box = {
   name: string;
@@ -52,7 +53,9 @@ export function useCases() {
         const start =
           i < 15
             ? [4, 12, 21, 34, 48, 75, 7, 29, 43, 17, 39, 68][i - 3]
-            : (i - 15) * 9;
+            : i >= 27
+              ? [2, 25, 57, 88][i - 27]
+              : (i - 15) * 9;
         const pool = items.slice(start, i === 26 ? undefined : start + 12);
         const weights = pool.map((_, j) => Math.pow(0.76, j)),
           total = weights.reduce((a, b) => a + b, 0),

@@ -12,7 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useEffect } from "react";
-import { motion } from "framer-motion";
+import Water from "./Water";
 import { useStore } from "@/lib/store";
 import { refresh } from "@/lib/items";
 import { sound } from "@/lib/audio";
@@ -97,13 +97,7 @@ export default function Navbar() {
               aria-current={i === current ? "page" : undefined}
               href={["/", "/games", "/profile"][i]}
             >
-              {current === i && (
-                <motion.span
-                  className="bubble"
-                  layoutId="tab"
-                  transition={{ type: "spring", stiffness: 310, damping: 31 }}
-                />
-              )}
+              <Water filters={i === 0} />
               <Icon size={21} />
               {name}
             </Link>

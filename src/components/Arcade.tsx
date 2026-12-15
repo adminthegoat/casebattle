@@ -1,4 +1,6 @@
 "use client";
+import { Solid, Burst } from "./Solid";
+
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useMoney } from "@/lib/money";
@@ -14,7 +16,7 @@ const multipliers = widths.map((_, i) =>
 export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
   const tower = kind === "tower",
     dice = kind === "dice",
-    title = tower ? "Башня" : dice ? "Кости" : "Монетка",
+    title = tower ? "Башня" : dice ? "Кубик" : "Монетка",
     s = useStore(),
     money = useMoney(),
     reduce = useReducedMotion();
@@ -24,9 +26,9 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
     [traps, hide] = useState<number[]>([]),
     [choice, select] = useState(0),
     [status, message] = useState(""),
-    [draw, roll] = useState<number[]>([]);
-  const options = dice ? ["2–6", "7", "8–12"] : ["Орёл", "Решка"];
-  const mult = dice ? (choice === 1 ? 5.82 : 2.328) : 1.94;
+    [draw, roll] = useState<number>();
+  const options = dice ? ["Меньше · 1–3", "Больше · 4–6"] : ["Орёл", "Решка"];
+  const mult = 1.94;
   const pay = (x: number) => Math.round(x * stake * 100) / 100;
   useEffect(() => {
     if (!tower) return;
@@ -67,21 +69,18 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
       hide(widths.map((n) => Math.floor(Math.random() * n)));
       return;
     }
-    const a = dice
-      ? [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)]
-      : [Math.floor(Math.random() * 2)];
-    const total = a.reduce((sum, n) => sum + n, 0),
-      out = dice ? Math.sign(total - 7) + 1 : total,
+    const total = Math.floor(Math.random() * (dice ? 6 : 2)) + (dice ? 1 : 0);
+    roll(total);
+    const out = dice ? Number(total > 3) : total,
       value = out === choice ? pay(mult) : 0;
     s.addBalance(value);
     s.logBet(title, stake, value);
     setTimeout(
       () => {
-        roll(a);
         lock(false);
         sound(value ? "win" : "lose");
         message(
-          (dice ? "Сумма " + total : options[out]) +
+          (dice ? "Выпало " + total : options[out]) +
             " · " +
             (value ? "Зачислено " + money(value) : "Потеряно " + money(stake)),
         );
@@ -107,13 +106,16 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
         {tower
           ? "Поднимайся снизу вверх. На каждом уровне одна ловушка."
           : dice
-            ? "Выбери сумму двух кубиков."
+            ? "Выбери диапазон на кубике."
             : "Выбери сторону монеты."}
       </p>
       <div className="panel card">
         <Stake key={s.currency} value={stake} change={bet} disabled={active} />
         {tower ? (
-          <div className="tower">
+          <div className="tower relative">
+            {status &&
+              steps.length > 0 &&
+              steps.at(-1) !== traps[steps.length - 1] && <Burst win />}
             {widths.map((n, j) => (
               <div
                 key={j}
@@ -131,9 +133,12 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
                       onClick={() => climb(k)}
                     >
                       {!active && traps[j] === k ? (
-                        <X />
+                        <>
+                          <X color="#f36a58" />
+                          {steps[j] === k && <Burst />}
+                        </>
                       ) : steps[j] === k ? (
-                        <Gem />
+                        <Gem color="#26c99d" />
                       ) : (
                         "·"
                       )}
@@ -145,40 +150,7 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
           </div>
         ) : (
           <>
-            <div className={"throw " + (active ? "throwing" : "")}>
-              {!draw.length ? (
-                <div
-                  className="gameArt"
-                  style={{
-                    backgroundPosition: (dice ? "0" : "100") + "% 100%",
-                  }}
-                />
-              ) : dice ? (
-                draw.map((n, i) => (
-                  <div className="die" key={i}>
-                    {Array.from({ length: 9 }, (_, j) => (
-                      <i
-                        key={j}
-                        style={{
-                          opacity: [
-                            [4],
-                            [0, 8],
-                            [0, 4, 8],
-                            [0, 2, 6, 8],
-                            [0, 2, 4, 6, 8],
-                            [0, 2, 3, 5, 6, 8],
-                          ][n - 1].includes(j)
-                            ? 1
-                            : 0,
-                        }}
-                      />
-                    ))}
-                  </div>
-                ))
-              ) : (
-                <div className="coin">{options[draw[0]]}</div>
-              )}
-            </div>
+            <Solid dice={dice} active={active} result={draw} />
             <div className="row">
               {options.map((v, k) => (
                 <button
@@ -198,7 +170,10 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
         <p role="status" className="my-3">
           {active
             ? tower
-              ? "Уровень " + (steps.length + 1)
+              ? "Уровень " +
+                (steps.length + 1) +
+                " из 9 · Далее " +
+                money(pay(multipliers[steps.length]))
               : "Бросок…"
             : status}
         </p>
@@ -225,7 +200,7 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
                 : tower
                   ? "Начать подъём"
                   : dice
-                    ? "Бросить кости"
+                    ? "Бросить кубик"
                     : "Подбросить"}
           </button>
         )}
