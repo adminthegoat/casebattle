@@ -1,7 +1,12 @@
 import * as T from "three";
 import type { Frame } from "@/components/Street";
+import { firstLane, visibleCount, finish } from "./road";
 const pitch = 3.25;
-export function street(host: HTMLElement, read: () => Frame) {
+export function street(
+  host: HTMLElement,
+  read: () => Frame,
+  rail: HTMLElement,
+) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(1.6, devicePixelRatio));
   host.appendChild(renderer.domElement);
@@ -216,13 +221,15 @@ export function street(host: HTMLElement, read: () => Frame) {
   orb(hand, black, 0.53, 0, 0.08, 0.47, 0.46, 0.47);
   orb(hand, 0xffc4ac, 0.53, -0.01, 0.31, 0.19, 0.16, 0.045);
   const shadow = orb(world, 0x171c2f, 0, 0.04, 0, 1.75, 0.04, 1.12);
-  let dirty = true;
+  let dirty = true,
+    columns = 3;
   function resize() {
     dirty = true;
     const { clientWidth: w, clientHeight: h } = host;
     if (!h || !w) return;
     renderer.setSize(w, h);
-    const span = Math.min(9, Math.max(5.7, (w / h) * 5.2));
+    columns = visibleCount(w);
+    const span = (columns * pitch) / 2;
     camera.left = -span;
     camera.right = span;
     camera.top = (span * h) / w;
@@ -232,28 +239,36 @@ export function street(host: HTMLElement, read: () => Frame) {
   resize();
   const observer = new ResizeObserver(resize);
   observer.observe(host);
-  let last = -1,
+  let lastOffset = -1,
+    last = -1,
     changed = 0,
     id = 0,
-    previous = -1;
+    previous = -1,
+    clock = 0,
+    initialCar = 0,
+    lastColumns = 0;
+  const travel = (i: number, time: number) =>
+    ((time * (3.7 + (i % 4) * 0.58) + i * 6.71) % 16) - 8;
   function tick(ms: number) {
     id = requestAnimationFrame(tick);
-    const { step, hit, moving, reduce } = read();
+    const { step, hit, moving, reduce, level } = read();
     if (last !== step) {
+      initialCar = travel(step % 11, clock);
       changed = ms;
       last = step;
-    } else if (!dirty && (reduce || ms - previous < 25)) return;
+    } else if (!dirty && reduce) return;
     dirty = false;
+    clock += Math.min(45, ms - previous) * 0.001 * (0.92 + level * 0.13);
     previous = ms;
     const t = reduce ? 0 : ms * 0.001,
-      u = moving && !reduce ? Math.min(1, (ms - changed) / 500) : 1;
+      u = moving && !reduce ? Math.min(1, (ms - changed) / 680) : 1;
     const progress = 0.5 - 0.5 * Math.cos(Math.PI * u),
       x = (step - 1 + progress) * pitch,
       air = Math.sin(progress * Math.PI);
     const crash = hit
-      ? Math.max(0, Math.min(1, (ms - changed - 430) / 550))
+      ? Math.max(0, Math.min(1, (ms - changed - 615) / 550))
       : 0;
-    const wave = Math.max(0, Math.min(1, Math.sin(t * 1.5) * 2));
+    const wave = Math.max(0, Math.min(1, Math.sin(t * 1.5) * 1.3));
     cat.position.set(x + crash * 4, 0.12 + air * 0.95 + crash * 6, crash * 4);
     cat.scale.setScalar(hit && (reduce || crash >= 1) ? 0.001 : 1);
     cat.rotation.set(crash * 6, 0.68 + air * 0.45, crash * 5);
@@ -261,13 +276,16 @@ export function street(host: HTMLElement, read: () => Frame) {
     shadow.position.y = step ? 0.04 : 0.22;
     head.rotation.y = -0.12 - wave * 0.73;
     head.position.y = 1.48 + Math.sin(4 * t) * 0.034;
-    head.rotation.x = -0.26 - wave * 0.24;
-    hand.rotation.z =
-      air > 0.01 ? -0.6 + air : -1 + wave * (2.25 + 0.43 * Math.sin(t * 10));
+    head.rotation.x = -0.18 - wave * 0.22;
+    hand.rotation.z = T.MathUtils.lerp(
+      -1 + wave * (2.25 + 0.43 * Math.sin(t * 10)),
+      -0.65 + air,
+      air,
+    );
     tail.rotation.z = Math.sin(t * 3) * 0.25;
     feet.forEach(
       (f, i) =>
-        (f.position.z = (i ? 1 : -1) * Math.sin(progress * 6.28) * 0.39),
+        (f.position.z = (i ? 1 : -1) * Math.sin(progress * 2 * Math.PI) * 0.39),
     );
     for (let i = 0; i < lanes.length; i++) {
       const { lane, car, gate, arm } = lanes[i];
@@ -277,22 +295,50 @@ export function street(host: HTMLElement, read: () => Frame) {
         done = n <= step && !(hit && n === step);
       gate.position.set(0, done && n > 0 ? 0 : -20, -dir * 1.84);
       arm.rotation.z = n === step ? (1 - progress) * 1.48 : 0;
-      car.position.y = n <= 0 || n > 100 || done ? -20 : 0;
+      car.position.y =
+        n <= 0 || n > finish || (done && !(moving && n === step)) ? -20 : 0;
       car.rotation.y = dir === 1 ? 0 : Math.PI;
-      car.position.z =
-        dir *
-        (hit && step === n
-          ? (ms - changed - 480) * 0.017
-          : ((t * (4.5 + (i % 4)) + i * 6.71) % 16) - 8);
-      const approach = Math.max(
-        0.001,
-        Math.min(1, (6 - Math.abs(car.position.z)) / 1.85),
+      let z = travel(i, clock);
+      if (step === n) {
+        const elapsed = (ms - changed) / 1000;
+        if (hit) {
+          // Let any car already leaving the crossing pass before the collision.
+          if (initialCar > 0 && initialCar < 6 && elapsed < 0.22)
+            z = initialCar + ((8 - initialCar) * elapsed) / 0.22;
+          else {
+            const delay = initialCar > 0 && initialCar < 6 ? 0.22 : 0;
+            const origin = initialCar < 0 ? initialCar : -8;
+            z =
+              elapsed < 0.615
+                ? origin * (1 - (elapsed - delay) / (0.615 - delay))
+                : (elapsed - 0.615) * 14;
+          }
+        } else if (moving) {
+          z = initialCar + (initialCar < -2 ? 1.25 : 8 - initialCar) * progress;
+        }
+      }
+      car.position.z = dir * z;
+      const approach = T.MathUtils.smoothstep(6 - Math.abs(z), 0, 1.85);
+      car.scale.setScalar(
+        Math.max(0.001, approach * (done ? 1 - progress : 1)),
       );
-      car.scale.setScalar(approach);
     }
-    const cx = x + camera.right * 0.32;
-    camera.position.set(cx - 3, 8.6, 12);
-    camera.lookAt(cx, 1.25, 0);
+    const from = firstLane(Math.max(0, step - 1), columns),
+      to = firstLane(step, columns);
+    const offset = T.MathUtils.lerp(
+      from,
+      to,
+      reduce || !moving ? 1 : T.MathUtils.smootherstep(ms - changed, 90, 820),
+    );
+    const cx = (offset + (columns - 1) / 2) * pitch;
+    if (columns !== lastColumns || offset !== lastOffset) {
+      lastColumns = columns;
+      rail.style.transform =
+        "translate3d(" + (-offset * 100) / columns + "%,0,0)";
+      lastOffset = offset;
+    }
+    camera.position.set(cx, 6.7, 12);
+    camera.lookAt(cx, 1.48, 0);
     world.updateMatrixWorld(true);
     batches.forEach((b) => b.update());
     renderer.render(scene, camera);

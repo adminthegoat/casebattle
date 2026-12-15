@@ -1,119 +1,151 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useReducedMotion } from "framer-motion";
+import { ListOrdered } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useMarket } from "@/lib/items";
 import { useMoney } from "@/lib/money";
 import { sound } from "@/lib/audio";
-import { reward, describe, Reward } from "@/lib/reward";
+import { describe } from "@/lib/reward";
+import { key, finish, levels, route, Trip } from "@/lib/road";
 import Gift from "./Gift";
 import Stake from "./Stake";
+import Modal from "./Modal";
 import { Gold, Burst } from "./Solid";
 import Street from "./Street";
 
-type Trip = {
-  stake: number;
-  step: number;
-  prize: Reward;
-  end?: "hit" | "paid";
-};
-const key = "astra:road",
-  finish = 100;
-const value = (stake: number, n: number) =>
-  Math.round((stake * 97) / 0.94 ** n) / 100;
 export default function Journey() {
   const [trip, set] = useState<Trip>(),
     [stake, bet] = useState(20),
-    [busy, lock] = useState(false);
+    [busy, lock] = useState(false),
+    [level, choose] = useState(1),
+    [show, expand] = useState(false);
   const s = useStore(),
     items = useMarket((m) => m.items),
     money = useMoney(),
     reduce = useReducedMotion();
-  const active = trip && !trip.end,
+  const active = !!trip && !trip.end,
     n = trip?.step ?? 0,
     hit = trip?.end === "hit",
     paid = trip?.end === "paid";
+  const preview = useMemo(
+    () => route(items, Number.isFinite(stake) ? stake : 0, level),
+    [items, stake, level],
+  );
+  const lanes = trip?.lanes ?? preview,
+    prize = lanes[n],
+    next = lanes[n + 1];
   useEffect(() => {
-    const data = localStorage.getItem(key);
-    if (!data) return;
-    const old = JSON.parse(data);
-    if (old.picks) {
-      const step = old.picks.length;
-      const upgraded = {
-        stake: old.stake,
-        step,
-        prize: reward(
-          useMarket.getState().items,
-          step ? (old.stake * 0.97) / 0.8 ** step : 0,
-        ),
-      };
-      localStorage.setItem(key, JSON.stringify(upgraded));
-      set(upgraded);
-    } else set(old);
-    bet(old.stake);
+    const saved = localStorage.getItem(key);
+    if (!saved) return;
+    const old = JSON.parse(saved);
+    const step = old.step ?? old.picks.length;
+    if (!old.lanes && step >= finish) {
+      localStorage.removeItem(key);
+      useStore
+        .getState()
+        .award("Дорога", old.stake, old.prize.total, old.prize.gift);
+      return;
+    }
+    const current: Trip = old.lanes
+      ? old
+      : {
+          stake: old.stake,
+          step,
+          level: 0,
+          lanes: route(useMarket.getState().items, old.stake, 0, {
+            step,
+            prize: old.prize ?? { total: (old.stake * 0.97) / 0.8 ** step },
+          }),
+        };
+    localStorage.setItem(key, JSON.stringify(current));
+    set(current);
+    bet(current.stake);
+    choose(current.level);
   }, []);
   useEffect(() => {
     if (!busy) return;
-    const id = setTimeout(
+    const timer = setTimeout(
       () => {
         lock(false);
         sound(hit ? "lose" : paid ? "win" : "step");
       },
-      reduce ? 0 : 1000,
+      reduce ? 0 : hit ? 1250 : 850,
     );
-    return () => clearTimeout(id);
-  }, [busy, paid, hit, reduce]);
+    return () => clearTimeout(timer);
+  }, [busy, hit, paid, reduce]);
   function save(t: Trip) {
     if (t.end) {
       localStorage.removeItem(key);
-      s.award("Дорога", t.stake, t.prize.total, t.prize.gift);
+      const win =
+        t.end === "hit" ? { total: 0, gift: undefined } : t.lanes[t.step];
+      s.award("Дорога", t.stake, win.total, win.gift);
     } else localStorage.setItem(key, JSON.stringify(t));
     set(t);
   }
   function step() {
-    if (!trip || !active || busy) return;
+    if (!active || busy || !trip || n >= finish) return;
     lock(true);
-    const crash = Math.random() < 0.06,
-      next = n + 1;
-    const total = n ? trip.prize.total / 0.94 : value(stake, next);
     save({
-      stake,
-      step: next,
-      prize: reward(items, crash ? 0 : total),
-      end: crash ? "hit" : next === finish ? "paid" : undefined,
+      ...trip,
+      step: n + 1,
+      end:
+        Math.random() < levels[level].risk / 100
+          ? "hit"
+          : n + 1 === finish
+            ? "paid"
+            : undefined,
     });
-  }
-  const current = active || busy ? n : 0;
-  const next = current && trip ? trip.prize.total / 0.94 : value(stake, 1);
-  const target = items[0]?.value;
-  let at = current + 1,
-    projection = next;
-  while (at <= finish && Math.round(projection * 100) / 100 < target) {
-    at++;
-    projection = Math.round(projection * 100) / 94;
   }
   return (
     <div className="game journey avenue">
-      <h1>Дорога</h1>
+      <div className="between">
+        <h1>Дорога</h1>
+        <button className="allRoad" onClick={() => expand(true)}>
+          <ListOrdered size={17} />
+          Все шаги
+        </button>
+      </div>
       <div className="panel card">
         <Stake
           key={s.currency}
           value={stake}
-          change={bet}
-          disabled={!!active || busy}
+          change={(x) => {
+            set(undefined);
+            bet(x);
+          }}
+          disabled={active || busy}
         />
+        <div className="roadLevels" role="group" aria-label="Сложность">
+          {levels.map((v, i) => (
+            <button
+              key={v.name}
+              disabled={active || busy}
+              aria-pressed={level === i}
+              onClick={() => {
+                choose(i);
+                set(undefined);
+              }}
+            >
+              {v.name}
+            </button>
+          ))}
+        </div>
         <div className="roadStats">
           <b>
             Шаг {n} / {finish}
           </b>
-          <span>
-            {active && n
-              ? "×" + (trip.prize.total / stake).toFixed(2)
-              : "Астра-Сити"}
-          </span>
+          <span>Риск на шаг · {levels[level].risk}%</span>
         </div>
         <div className="boulevard">
-          <Street step={n} hit={hit} moving={busy} reduce={!!reduce} />
+          <Street
+            step={n}
+            hit={hit}
+            moving={busy}
+            reduce={!!reduce}
+            lanes={lanes}
+            level={level}
+          />
           {!busy && paid && <Gold />}
           {busy && hit && (
             <span className="impact">
@@ -122,25 +154,23 @@ export default function Journey() {
           )}
         </div>
         <div className="roadReward" role="status">
-          {!busy && trip?.prize.gift && <Gift item={trip.prize.gift} />}
+          {!busy && !hit && prize.gift && <Gift item={prize.gift} />}
           <div>
             <b>
               {busy
                 ? "Переход…"
                 : hit
-                  ? "Потеряно " + money(trip!.stake)
-                  : trip && n
-                    ? (paid ? "Получено · " : "") + describe(trip.prize, money)
-                    : "Первый шаг · " + money(next)}
+                  ? "Потеряно " + money(stake)
+                  : n
+                    ? (paid ? "Получено · " : "") + describe(prize, money)
+                    : "Первый шаг · " + money(next.total)}
             </b>
-            {!busy && !hit && !paid && (
+            {!busy && !hit && n > 0 && (
               <small>
-                {n ? "Далее " + money(next) + " · " : ""}
-                {trip?.prize.gift
-                  ? "NFT в награде"
-                  : at <= finish
-                    ? "NFT с " + at + "-го шага"
-                    : "100 полос"}
+                {prize.gift
+                  ? "Цена NFT · " + money(prize.gift.value) + " · "
+                  : ""}
+                Всего {money(prize.total)}
               </small>
             )}
           </div>
@@ -161,12 +191,7 @@ export default function Journey() {
                   }
                 }}
               >
-                Забрать{" "}
-                {n > 0 && !busy
-                  ? trip?.prize.gift
-                    ? "NFT"
-                    : money(trip!.prize.total)
-                  : ""}
+                Забрать {n > 0 && !busy ? money(prize.total) : ""}
               </button>
             </>
           ) : (
@@ -175,7 +200,7 @@ export default function Journey() {
               disabled={stake < 1 || stake > s.balance}
               onClick={() => {
                 if (s.deduct(stake)) {
-                  save({ stake, step: 0, prize: { total: 0 } });
+                  save({ stake, step: 0, level, lanes: preview });
                   sound("roll");
                 }
               }}
@@ -189,6 +214,28 @@ export default function Journey() {
           )}
         </div>
       </div>
+      {show && (
+        <Modal title="Все шаги" close={() => expand(false)}>
+          <div className="laneList">
+            {lanes.map(
+              (x, i) =>
+                i > 0 && (
+                  <div key={i} aria-current={i === n ? "step" : undefined}>
+                    <b>{i}</b>
+                    <span>×{x.multiple.toFixed(2)}</span>
+                    <strong>{money(x.total)}</strong>
+                    {x.gift && (
+                      <small>
+                        <Gift item={x.gift} small />
+                        {x.gift.name} · {money(x.gift.value)}
+                      </small>
+                    )}
+                  </div>
+                ),
+            )}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

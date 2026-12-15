@@ -169,3 +169,257 @@
     font-size: 12px;
   }
 }
+
+.avenue .panel {
+  margin: 12px auto;
+  padding: 14px;
+}
+.avenue .roadStats {
+  margin: 9px 1px;
+  font-size: 13px;
+}
+.avenue .roadReward {
+  min-height: 57px;
+}
+.avenue .roadReward .gift {
+  width: 40px;
+  height: 40px;
+}
+.allRoad {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  padding: 10px 14px;
+}
+.allRoad:hover,
+.roadLevels button:enabled:hover {
+  background: var(--shade);
+}
+.roadLevels {
+  display: flex;
+  background: var(--bg);
+  border-radius: 15px;
+  padding: 4px;
+  gap: 3px;
+  margin-top: 10px;
+}
+.roadLevels button {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 0;
+  border-radius: 12px;
+}
+.roadLevels button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+  opacity: 1;
+}
+.roadLevels button[aria-pressed="true"]:hover {
+  background: var(--ink);
+}
+.trackScene {
+  overflow: hidden;
+  container-type: inline-size;
+}
+.trackScene .street {
+  height: clamp(200px, 32vh, 315px);
+}
+.trackScene .crossing {
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+.trackScene .runner {
+  width: calc(70% / var(--columns));
+}
+.trackScene .lane .car {
+  animation-timing-function: linear;
+}
+.laneRail {
+  display: flex;
+  will-change: transform;
+  color: #fff;
+  background: #111725;
+}
+.laneTag {
+  display: flex;
+  flex: none;
+  width: calc(100% / var(--columns));
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+  text-align: center;
+  min-height: 62px;
+  padding: 7px 2px;
+  border-right: 1px solid #ffffff20;
+  border-top: 2px solid #687792;
+  background: linear-gradient(#222c42, #111725);
+  font-variant-numeric: tabular-nums;
+}
+.laneTag.here {
+  background: linear-gradient(#154748, #0b272f);
+  border-top-color: #6ae6c2;
+}
+.laneTag.ahead {
+  background: linear-gradient(#233d70, #111f3d);
+  border-top-color: #76bbff;
+}
+.laneTag.failed {
+  background: #54232a;
+  border-color: #ff8273;
+}
+.laneTag > span {
+  font-size: 11px;
+  color: #bdc8db;
+}
+.laneTag b {
+  font-size: 13px;
+  color: #ffdc8c;
+  margin-left: 3px;
+}
+.laneTag strong {
+  font-size: clamp(11px, 4cqw, 14px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.laneTag small {
+  font-size: 11px;
+  display: grid;
+  justify-items: center;
+  color: #e5eaf2;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.laneTag .gift {
+  width: 35px;
+  height: 35px;
+  margin: 0 auto 2px;
+}
+.laneList > div {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 4px;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.laneList > div[aria-current] {
+  background: var(--shade);
+  border-radius: 12px;
+}
+.laneList small {
+  grid-column: 2/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.laneList .gift {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+@media (max-width: 540px) {
+  .avenue .panel {
+    padding: 9px;
+  }
+  .trackScene .street {
+    height: clamp(176px, 27dvh, 268px);
+  }
+  .avenue .roadReward {
+    font-size: 13px;
+  }
+  .avenue .btn {
+    min-height: 43px;
+  }
+  .laneTag small {
+    font-size: 10px;
+  }
+}
+@media (max-height: 760px) and (max-width: 540px) {
+  .avenue {
+    margin-top: 0;
+  }
+  .avenue .panel {
+    margin-top: 5px;
+  }
+  .avenue .street {
+    height: clamp(145px, 24dvh, 180px);
+  }
+  .avenue .roadLevels {
+    margin-top: 5px;
+  }
+  .avenue .roadStats {
+    margin: 5px 1px;
+  }
+  .laneTag .gift {
+    width: 28px;
+    height: 28px;
+  }
+  .avenue .roadReward {
+    min-height: 47px;
+  }
+}
+
+.avenue .btn:only-child {
+  flex: 1 0 100%;
+}
+.avenue .roadStats span {
+  color: var(--muted);
+}
+.avenue .trackScene .street {
+  height: clamp(167px, calc(100dvh - 672px), 292px);
+}
+.avenue .laneTag {
+  padding-block: 5px;
+}
+.avenue .panel {
+  margin-top: 8px;
+}
+.avenue .roadReward {
+  min-height: 49px;
+}
+.avenue .roadReward small {
+  margin-top: 0;
+}
+@media (max-width: 540px) {
+  .avenue {
+    margin-top: 4px;
+  }
+  .avenue .trackScene .street {
+    height: clamp(154px, calc(100dvh - 620px), 250px);
+  }
+  .avenue .roadStats {
+    margin: 6px 2px;
+  }
+  .avenue .roadLevels {
+    margin-top: 7px;
+  }
+  .avenue .laneTag {
+    gap: 1px;
+  }
+}
+@media (max-height: 770px) {
+  .avenue .roadReward {
+    min-height: 42px;
+  }
+  .avenue .panel > label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .avenue .panel > label input {
+    margin: 0;
+    width: 55%;
+  }
+  .avenue .roadLevels button {
+    padding-block: 6px;
+  }
+}
