@@ -169,7 +169,7 @@ export default function Journey() {
                 : busy
                   ? "Переход…"
                   : hit
-                    ? "Потеряно " + money(stake)
+                    ? "−" + money(stake)
                     : n
                       ? (paid ? "Получено · " : "") + describe(prize, money)
                       : "Первый шаг · " + money(next.total)}

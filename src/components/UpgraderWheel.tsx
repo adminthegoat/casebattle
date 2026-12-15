@@ -212,7 +212,7 @@ export default function UpgraderWheel() {
     setTimeout(
       () => {
         sound(won ? "win" : "lose");
-        set(won ? "В инвентаре · " + gift.name : "Неудача · ставка потеряна");
+        set(won ? "В инвентаре · " + gift.name : "−" + money(cost));
         record(
           "Хеш " +
             commit +
@@ -332,7 +332,11 @@ export default function UpgraderWheel() {
             {busy ? (
               "Крутим…"
             ) : result ? (
-              <Link href="/profile">{result}</Link>
+              result.startsWith("−") ? (
+                result
+              ) : (
+                <Link href="/profile">{result}</Link>
+              )
             ) : gift ? (
               gift.name + " · " + money(gift.value)
             ) : (

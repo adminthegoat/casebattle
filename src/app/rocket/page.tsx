@@ -113,7 +113,7 @@ export default function Rocket() {
               ? "Готов к запуску"
               : result
                 ? "Зачислено " + money(result)
-                : "Взрыв · Потеряно " + money(stake)}
+                : "−" + money(stake)}
         </p>
         {flight ? (
           <button className="btn w-full" onClick={() => settle(flight, true)}>

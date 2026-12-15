@@ -61,7 +61,7 @@ export default function MinesGrid() {
     sound(x ? "win" : "lose");
     s.addBalance(x);
     s.logBet("Мины", stake, x);
-    set(x ? "Зачислено " + money(x) : "Мина. Потеряно " + money(stake));
+    set(x ? "Зачислено " + money(x) : "−" + money(stake));
   }
   return (
     <div className="game max-w-lg">

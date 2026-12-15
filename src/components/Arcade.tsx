@@ -55,8 +55,7 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
     lock(false);
     sound(value ? "win" : "lose");
     message(
-      detail +
-        (value ? "Зачислено " + money(value) : "Потеряно " + money(stake)),
+      detail + (value ? "Зачислено " + money(value) : "−" + money(stake)),
     );
   }
   function play() {
@@ -82,7 +81,7 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
         message(
           (dice ? "Выпало " + total : options[out]) +
             " · " +
-            (value ? "Зачислено " + money(value) : "Потеряно " + money(stake)),
+            (value ? "Зачислено " + money(value) : "−" + money(stake)),
         );
       },
       s.fast || reduce ? 0 : 1050,
@@ -92,7 +91,7 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
     const row = steps.length;
     if (!active || !tower) return;
     set([...steps, k]);
-    if (k === traps[row]) finish(0, "Ловушка · ");
+    if (k === traps[row]) finish(0);
     else if (row === 8) finish(pay(multipliers[8]), "Вершина · ");
     else sound("step");
   }

@@ -16,21 +16,6 @@
 .lakeView canvas {
   display: block;
 }
-.lakeBadge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: #0b182edd;
-  color: white;
-  padding: 7px 12px;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 700;
-  border-radius: 30px;
-}
-.biting .lakeBadge,
 .fishing .btn.catchNow {
   background: #ffcd60;
   color: #131829;
@@ -49,32 +34,6 @@
   to {
     transform: scaleX(0);
   }
-}
-.fishing .roadReward {
-  font-size: 14px;
-  min-height: 64px;
-}
-.species {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 15px;
-  gap: 5px;
-}
-.species > div {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 12px;
-  background: var(--shade);
-  border-radius: 14px;
-  padding: 9px 2px;
-}
-.species span {
-  font-size: 11px;
-  line-height: 1.2;
-  color: var(--muted);
-  margin-bottom: auto;
 }
 .floatFallback {
   position: absolute;
@@ -112,15 +71,11 @@
   .fishing .panel {
     padding: 10px;
   }
-  .fishing .roadReward {
-    font-size: 13px;
-  }
+
   .lakeView {
     height: clamp(208px, 32dvh, 280px);
   }
-  .species span {
-    font-size: 10px;
-  }
+
   .arcade .playcard.lakeCard {
     padding: 14px;
     min-height: 128px;
@@ -149,4 +104,198 @@
 }
 .biting .floatFallback {
   box-shadow: 0 0 0 6px #ffe79980;
+}
+
+.gearIcon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.rig {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 12px;
+}
+.rig button,
+.gearOption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 14px;
+  padding: 10px;
+  background: var(--shade);
+  border: 1px solid var(--line);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 750;
+}
+.rig button:enabled:hover,
+.gearOption:hover,
+.gearOption[aria-pressed="true"] {
+  border-color: var(--muted);
+}
+.gearOption {
+  width: 100%;
+  margin: 9px 0;
+  padding: 13px;
+}
+.rig button:disabled {
+  opacity: 0.86;
+}
+.gearOption small,
+.rig small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+.gearOption span,
+.rig button span {
+  flex: 1;
+}
+.fishing .btn,
+.lakeView {
+  touch-action: manipulation;
+  user-select: none;
+}
+.fishing .btn.lineAlert {
+  background: #ffab70;
+  color: #251200;
+}
+.fishInfo,
+.catchLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.fishInfo {
+  min-height: 87px;
+  font-size: 14px;
+}
+.catchLabel b,
+.catchLabel span {
+  display: block;
+}
+.catchLabel .gift {
+  width: 53px;
+  height: 53px;
+  margin: 0;
+}
+.catchDistance {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  color: white;
+  background: #091a30d9;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 40px;
+}
+.lineMeter {
+  width: 100%;
+  font-size: 13px;
+}
+.lineMeter > div:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+.lineScale {
+  position: relative;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    #f9795d,
+    #ffc969 17%,
+    #2bbf9f 21% 72%,
+    #ffbe67 77%,
+    #eb4336
+  );
+  height: 11px;
+  margin: 11px 4px;
+}
+.lineScale span {
+  width: 8px;
+  height: 21px;
+  position: absolute;
+  top: -5px;
+  background: white;
+  border-radius: 5px;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px #121625;
+  transition: left 60ms linear;
+}
+.lineMeter progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  accent-color: #67baff;
+}
+.fishing .lakeView {
+  height: clamp(190px, 30dvh, 330px);
+}
+@media (max-width: 490px) {
+  .rig button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 8px 6px;
+  }
+  .rig .gearIcon {
+    width: 28px;
+    height: 30px;
+  }
+  .fishInfo {
+    min-height: 80px;
+    font-size: 13px;
+  }
+  .rig small {
+    font-size: 11px;
+  }
+}
+@media (max-height: 750px) {
+  .fishing .panel > label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fishing .panel > label input {
+    width: 56%;
+    margin: 0;
+  }
+  .fishing .lakeView {
+    height: clamp(146px, 26dvh, 194px);
+  }
+  .fishing .panel {
+    margin-top: 7px;
+  }
+  .fishing .rig {
+    margin-top: 8px;
+  }
+  .fishInfo {
+    min-height: 73px;
+  }
+}
+
+@media (max-height: 690px) {
+  .game.fishing {
+    margin-top: 0;
+  }
+  .fishing .lakeView {
+    height: clamp(145px, 24dvh, 166px);
+    margin-top: 8px;
+  }
+  .fishing .panel {
+    padding: 9px;
+  }
+  .fishInfo {
+    min-height: 68px;
+  }
+  .fishing .rig button {
+    padding: 5px;
+  }
+  .fishing .lineMeter {
+    font-size: 12px;
+  }
 }
