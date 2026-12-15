@@ -5,6 +5,7 @@ import "./arcade.css";
 import "./motion.css";
 import "./night.css";
 import "./scene.css";
+import "./round.css";
 import { Curtain } from "@/components/FadeLink";
 import Navbar from "@/components/Navbar";
 import Splash from "@/components/Splash";
@@ -16,7 +17,15 @@ export const metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru">
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('astra-entered'))document.documentElement.classList.add('returning');else sessionStorage.setItem('astra-entered','1')}catch{}",
+          }}
+        />
+      </head>
       <body>
         <Identity>
           <Splash />

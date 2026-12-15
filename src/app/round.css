@@ -1,0 +1,171 @@
+.returning [data-loader] {
+  display: none;
+}
+.fundSteps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+.fundSteps span {
+  height: 4px;
+  flex: 1;
+  background: var(--line);
+  border-radius: 8px;
+  transition: background 0.35s;
+}
+.fundSteps [data-on="true"] {
+  background: #22c55e;
+}
+.receipt > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+  font-size: 14px;
+}
+.receipt p {
+  margin: 18px 0;
+  font-size: 13px;
+}
+.checking {
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--line);
+  border-top-color: #22c55e;
+  border-radius: 50%;
+  margin: 12px auto;
+  animation: rotateReceipt 1s linear infinite;
+}
+@keyframes rotateReceipt {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.threeCards {
+  max-width: 570px;
+}
+.threeCards .deck {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: visible;
+  margin-top: 24px;
+  padding: 12px 0;
+  gap: clamp(5px, 2vw, 13px);
+}
+.threeCards .deck button {
+  width: 100%;
+  aspect-ratio: 0.63;
+  transition:
+    transform 0.5s ease,
+    filter 0.6s,
+    opacity 0.55s;
+}
+.threeCards .deck button.chosen {
+  transform: translateY(-8px);
+  box-shadow: 0 6px 26px #e1a33f55;
+}
+.threeCards .deck button.example {
+  filter: saturate(0.25);
+  opacity: 0.74;
+}
+.threeCards .obverse {
+  gap: 5px;
+}
+.threeCards .obverse strong {
+  font-size: clamp(9px, 2.4vw, 13px);
+}
+.threeCards .deck .obverse b {
+  font-size: clamp(10px, 2.55vw, 14px);
+  line-height: 1.04;
+  padding: 2px 6px;
+  max-width: 100%;
+  white-space: normal;
+}
+.threeCards .deck .gift {
+  height: 44%;
+  width: 78%;
+}
+.threeCards .deck .gift img {
+  object-fit: contain;
+}
+.threeCards .obverse > svg {
+  width: 39%;
+  height: auto;
+}
+.avenue {
+  max-width: 680px;
+}
+.avenue .panel {
+  padding: 16px;
+}
+.boulevard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #647596, #232d43);
+}
+.street {
+  width: 100%;
+  height: clamp(276px, 40vh, 376px);
+}
+.street .crossing {
+  margin: 0;
+  height: 100%;
+}
+.street canvas {
+  display: block;
+  animation: appear 0.38s ease-out;
+}
+.roadStats,
+.roadReward {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.roadStats {
+  justify-content: space-between;
+  margin: 14px 3px 10px;
+}
+.roadStats span,
+.roadReward small {
+  color: var(--muted);
+}
+.roadReward {
+  min-height: 77px;
+  justify-content: center;
+}
+.roadReward small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.roadReward .gift {
+  width: 58px;
+  height: 58px;
+  margin: 0;
+}
+.avenue .btn {
+  flex-basis: 30%;
+  font-size: 14px;
+}
+.avenue .btn + .btn {
+  flex-basis: 65%;
+}
+@media (max-width: 375px) {
+  .threeCards .panel,
+  .avenue .panel {
+    padding: 10px;
+  }
+  .threeCards .deck .gift {
+    height: 35%;
+  }
+  .threeCards .deck button {
+    aspect-ratio: 0.57;
+  }
+  .avenue .btn {
+    font-size: 12px;
+  }
+}

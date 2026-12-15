@@ -1,94 +1,135 @@
 "use client";
-import { useRef } from "react";
-import { ChevronLeft, ChevronRight, Coins, Sparkle, X } from "lucide-react";
-import { Item } from "@/lib/items";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
+import { Sparkle, Coins } from "lucide-react";
 import { useMoney } from "@/lib/money";
+import { useMarket } from "@/lib/items";
+import { useStore } from "@/lib/store";
+import { reward, describe, Reward } from "@/lib/reward";
+import { sound } from "@/lib/audio";
+import Stake from "./Stake";
 import Gift from "./Gift";
+import { Gold } from "./Solid";
 
-export function CardRow({
-  picks,
-  traps,
-  rewards,
-  disabled,
-  choose,
-}: {
-  picks: number[];
-  traps: number[];
-  rewards: (Item | null)[];
-  disabled: boolean;
-  choose: (index: number) => void;
-}) {
-  const row = useRef<HTMLDivElement>(null);
-  const money = useMoney();
-  const scroll = (dir: number) =>
-    row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8 });
+export default function Cards() {
+  const money = useMoney(),
+    s = useStore(),
+    items = useMarket((m) => m.items),
+    reduce = useReducedMotion();
+  const [stake, bet] = useState(20),
+    [playing, start] = useState(false),
+    [cards, deal] = useState<Reward[]>([]),
+    [chosen, pick] = useState(-1),
+    [shown, reveal] = useState(0);
+  const busy = chosen >= 0 && shown < 4;
+  useEffect(() => {
+    // Return a stake reserved by the previous nine-card game.
+    const data = localStorage.getItem("astra:cards");
+    if (data) {
+      const old = JSON.parse(data);
+      localStorage.removeItem("astra:cards");
+      if (old.payout === undefined && old.stake > 0)
+        useStore.getState().award("Карточки · возврат", 0, old.stake);
+    }
+  }, []);
+  useEffect(() => {
+    if (!busy) return;
+    const id = setTimeout(
+      () => {
+        sound(shown === 3 ? "win" : "step");
+        reveal(shown + 1);
+      },
+      reduce ? 0 : shown === 3 ? 700 : 800,
+    );
+    return () => clearTimeout(id);
+  }, [busy, shown, reduce]);
+  function choose(i: number) {
+    if (!playing || chosen >= 0 || !s.deduct(stake)) return;
+    const deck = [0.35, 0.85, 1.71].map((mult) => reward(items, stake * mult));
+    for (let j = 2; j > 0; j--) {
+      const k = Math.floor(Math.random() * (j + 1));
+      [deck[k], deck[j]] = [deck[j], deck[k]];
+    }
+    const win = deck[i];
+    s.award("Карточки", stake, win.total, win.gift);
+    deal(deck);
+    pick(i);
+    reveal(1);
+    start(false);
+    sound("roll");
+  }
+  const order = [chosen, ...[0, 1, 2].filter((i) => i !== chosen)];
   return (
-    <>
-      <div className="rowTools">
-        <button aria-label="Предыдущие карты" onClick={() => scroll(-1)}>
-          <ChevronLeft />
-        </button>
-        <span>Открыто {picks.length} из 9</span>
-        <button aria-label="Следующие карты" onClick={() => scroll(1)}>
-          <ChevronRight />
-        </button>
-      </div>
-      <div
-        className="deck"
-        ref={row}
-        role="group"
-        aria-label="Ряд карт"
-        tabIndex={0}
-      >
-        {Array.from({ length: 9 }, (_, i) => {
-          const index = picks.indexOf(i),
-            open = index >= 0,
-            bad = traps.includes(i),
-            reward = rewards[index];
-          const label = bad
-            ? "Ловушка"
-            : reward?.cash
-              ? money(reward.value)
-              : (reward?.name ?? "Золото");
-          return (
-            <button
-              key={i}
-              disabled={disabled || open}
-              aria-label={(open ? label + ", " : "") + "Карта " + (i + 1)}
-              onClick={(e) => {
-                e.currentTarget.scrollIntoView({
-                  block: "nearest",
-                  inline: "nearest",
-                });
-                choose(i);
-              }}
-            >
-              <span className={"turnCard " + (open ? "revealed" : "")}>
-                <span aria-hidden={open} className="back">
-                  <small aria-hidden data-index={i + 1} />
-                  <Sparkle fill="currentColor" />
-                  <small aria-hidden data-index={i + 1} />
-                </span>
-                <span className={"obverse " + (bad ? "trap" : "")}>
-                  {open &&
-                    (bad ? (
-                      <X />
-                    ) : (
+    <div className="game journey threeCards">
+      <h1>Карточки</h1>
+      <div className="panel card">
+        <Stake
+          key={s.currency}
+          value={stake}
+          change={bet}
+          disabled={busy || playing}
+        />
+        <div className="deck relative">
+          {[0, 1, 2].map((i) => {
+            const open = chosen >= 0 && order.indexOf(i) < shown,
+              selected = i === chosen,
+              prize = cards[i];
+            return (
+              <button
+                key={i}
+                className={open ? (selected ? "chosen" : "example") : ""}
+                disabled={!playing}
+                aria-label={open ? undefined : "Карта " + (i + 1)}
+                onClick={() => choose(i)}
+              >
+                <span className={"turnCard " + (open ? "revealed" : "")}>
+                  <span className="back" aria-hidden>
+                    <small data-index={i + 1} />
+                    <Sparkle fill="currentColor" />
+                    <small data-index={i + 1} />
+                  </span>
+                  <span className="obverse">
+                    {open && (
                       <>
-                        {reward && !reward.cash ? (
-                          <Gift item={reward} small />
-                        ) : (
-                          <Coins />
-                        )}
-                        <b>{label}</b>
+                        <strong>{selected ? "Ваш приз" : "Вариант"}</strong>
+                        {prize.gift ? <Gift item={prize.gift} /> : <Coins />}
+                        <b>{describe(prize, money)}</b>
                       </>
-                    ))}
+                    )}
+                  </span>
                 </span>
-              </span>
-            </button>
-          );
-        })}
+              </button>
+            );
+          })}
+          {shown === 4 && <Gold />}
+        </div>
+        <p role="status" className="my-3">
+          {chosen >= 0
+            ? (cards[chosen].gift ? "В инвентаре · " : "На баланс · ") +
+              describe(cards[chosen], money)
+            : "Выберите одну из трёх карт"}
+        </p>
+        <button
+          className="btn w-full"
+          disabled={busy || (!playing && (stake < 1 || stake > s.balance))}
+          onClick={() => {
+            start(!playing);
+            deal([]);
+            pick(-1);
+            reveal(0);
+          }}
+        >
+          {busy
+            ? "Открываем…"
+            : playing
+              ? "Изменить ставку"
+              : stake > s.balance
+                ? "Пополните баланс"
+                : stake < 1
+                  ? "Минимум " + money(1)
+                  : "Начать · " + money(stake)}
+        </button>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import Pay from "./Pay";
+import { useState, useEffect } from "react";
 import { Plus, ChevronDown, Check, Star, RussianRuble } from "lucide-react";
 import { useBalance } from "@/hooks/useBalance";
 import { Currency, useStore } from "@/lib/store";
@@ -11,11 +12,18 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
     [open, set] = useState(false),
     [raw, edit] = useState(""),
     [paid, done] = useState(0),
+    [stage, step] = useState(0),
+    [receipt, record] = useState(""),
     s = useStore(),
     money = useMoney(),
     c = s.currency;
   const sum = Math.round(Number(raw.replace(",", ".")) * rates[c] * 100) / 100,
     valid = sum >= 1 && sum <= 100000 && /^\d+(?:[.,]\d{1,5})?$/.test(raw);
+  useEffect(() => {
+    if (stage !== 2) return;
+    const id = setTimeout(() => step(3), 1200);
+    return () => clearTimeout(id);
+  }, [stage]);
   function change(u: Currency) {
     s.change(u);
     edit(String(amount(500, u)));
@@ -28,6 +36,7 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
         onClick={() => {
           change(c);
           done(0);
+          step(0);
           set(true);
         }}
       >
@@ -36,11 +45,59 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
       </button>
       {open && (
         <Modal title="Пополнение" close={() => set(false)}>
-          {paid ? (
+          <div
+            className="fundSteps"
+            role="group"
+            aria-label={"Этап " + (stage + 1) + " из 4"}
+          >
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} data-on={i <= stage} />
+            ))}
+          </div>
+          {stage === 1 ? (
+            <section className="receipt">
+              <h3>Проверьте пополнение</h3>
+              <div>
+                <span>Валюта</span>
+                <b>
+                  <CurrencyIcon c={c} /> {c === "Stars" ? "Звёзды" : c}
+                </b>
+              </div>
+              <div>
+                <span>Зачислим</span>
+                <b>{money(paid)}</b>
+              </div>
+              <div>
+                <span>Комиссия</span>
+                <b>{money(0)}</b>
+              </div>
+              <div>
+                <span>Новый баланс</span>
+                <b>{money(s.balance + paid)}</b>
+              </div>
+              <p>Игровой баланс. Реальных списаний нет.</p>
+              <Pay
+                confirm={() => {
+                  s.award("Пополнение", 0, paid);
+                  record(crypto.randomUUID().slice(0, 8).toUpperCase());
+                  step(2);
+                }}
+              />
+              <button className="w-full mt-4" onClick={() => step(0)}>
+                Изменить сумму
+              </button>
+            </section>
+          ) : stage === 2 ? (
+            <div className="text-center py-8" role="status">
+              <div className="checking" />
+              Обновляем баланс…
+            </div>
+          ) : stage === 3 ? (
             <div role="status" className="text-center">
               <Check className="mx-auto" size={44} />
               <h2>Зачислено {money(paid)}</h2>
               <p>Баланс {money(s.balance)}</p>
+              <p>Операция № {receipt}</p>
               <button className="btn w-full mt-6" onClick={() => set(false)}>
                 Готово
               </button>
@@ -50,8 +107,7 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
               onSubmit={(e) => {
                 e.preventDefault();
                 if (valid) {
-                  s.addBalance(sum);
-                  s.logBet("Пополнение", 0, sum);
+                  step(1);
                   done(sum);
                 }
               }}
@@ -109,7 +165,7 @@ export function Wallet({ compact = false }: { compact?: boolean }) {
                 ))}
               </div>
               <button disabled={!valid} className="btn w-full">
-                Зачислить {valid && money(sum)}
+                Продолжить {valid && money(sum)}
               </button>
             </form>
           )}

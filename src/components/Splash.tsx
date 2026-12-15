@@ -6,12 +6,21 @@ import styles from "./Splash.module.css";
 export default function Splash() {
   const [visible, set] = useState(true);
   useEffect(() => {
+    if (document.documentElement.classList.contains("returning")) {
+      set(false);
+      return;
+    }
     const timer = setTimeout(() => set(false), 1250);
     return () => clearTimeout(timer);
   }, []);
   if (!visible) return null;
   return (
-    <div className={styles.screen} role="status" aria-label="Загрузка">
+    <div
+      data-loader=""
+      className={styles.screen}
+      role="status"
+      aria-label="Загрузка"
+    >
       <div className={styles.loader}>
         <span>
           <span />
