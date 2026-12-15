@@ -4,6 +4,9 @@ import { Item } from "./items";
 type Bet = { game: string; stake: number; payout: number; time: string };
 export type Currency = "RUB" | "TON" | "Stars";
 type State = {
+  caseQuick: boolean;
+  toggleQuick: () => void;
+  openBatch: (name: string, price: number, prizes: Item[]) => boolean;
   sound: boolean;
   toggleSound: () => void;
   fast: boolean;
@@ -25,6 +28,28 @@ export const useStore = create<State>()(
   persist(
     (set, get) => ({
       balance: 1000,
+      caseQuick: false,
+      toggleQuick: () => set({ caseQuick: !get().caseQuick }),
+      openBatch: (name, price, prizes) => {
+        const cost = price * prizes.length;
+        if (!prizes.length || prizes.length > 5 || cost > get().balance)
+          return false;
+        const cash = prizes.reduce((sum, x) => sum + (x.cash ? x.value : 0), 0);
+        set((s) => ({
+          balance: Math.round((s.balance - cost + cash) * 100) / 100,
+          inventory: [...prizes.filter((x) => !x.cash), ...s.inventory],
+          history: [
+            ...prizes.map((x) => ({
+              game: name,
+              stake: price,
+              payout: x.value,
+              time: new Date().toLocaleString(),
+            })),
+            ...s.history,
+          ].slice(0, 200),
+        }));
+        return true;
+      },
       fast: false,
       sound: true,
       toggleSound: () => set({ sound: !get().sound }),

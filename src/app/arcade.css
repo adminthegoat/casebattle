@@ -4,13 +4,7 @@ nav {
 nav a {
   font-size: 12px;
 }
-.skip {
-  position: absolute;
-  bottom: 10%;
-  padding: 12px 25px;
-  color: #ccc;
-  font-size: 14px;
-}
+
 .hero .copy {
   padding: 5%;
 }
@@ -170,13 +164,13 @@ dialog:has(.caseRoom) {
 }
 .strip.running {
   will-change: transform;
-  animation: rollCase 2.5s cubic-bezier(0.12, 0.63, 0.16, 1) both;
+  animation: rollCase var(--time) cubic-bezier(0.12, 0.63, 0.16, 1) both;
 }
 .strip.stopped {
   transform: translate3d(-2460px, 0, 0);
 }
 .strip.stopped > div:nth-child(21) {
-  animation: pop 0.46s ease-out;
+  animation: prizeTurn 0.85s ease-out;
 }
 @keyframes rollCase {
   from {
@@ -230,11 +224,7 @@ dialog:has(.caseRoom) {
   padding: 9px;
   overflow-wrap: anywhere;
 }
-.prizes small {
-  display: block;
-  text-align: right;
-  color: var(--muted);
-}
+
 .prizes p {
   margin: 4px 0 0;
 }
@@ -565,14 +555,7 @@ dialog:has(.caseRoom) {
   .spinControls .btn {
     padding: 10px 13px;
   }
-  .spinControls .speed {
-    width: auto;
-    padding: 0 10px;
-  }
-  .spinControls .speed span {
-    display: inline;
-    font-size: 12px;
-  }
+
   .playcard {
     align-items: center;
     flex-direction: column;
@@ -664,9 +647,6 @@ dialog:has(.caseRoom) {
   }
 }
 @media (max-width: 350px) {
-  .spinControls .speed span {
-    display: none;
-  }
   .spinControls .btn {
     font-size: 13px;
   }

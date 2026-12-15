@@ -98,3 +98,22 @@ export function Burst({ win = false }: { win?: boolean }) {
     </span>
   );
 }
+
+export function Gold() {
+  return (
+    <span className="goldShower" aria-hidden>
+      {Array.from({ length: 20 }, (_, i) => (
+        <i
+          key={i}
+          style={
+            {
+              "--dx": Math.cos(i * 2.4) * (110 + 7 * i) + "px",
+              "--dy": Math.sin(i * 2.4) * (65 + 6 * i) - 36 + "px",
+              animationDelay: (i % 5) * 0.045 + "s",
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </span>
+  );
+}

@@ -3,6 +3,7 @@ import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./globals.css";
 import "./arcade.css";
 import "./motion.css";
+import "./night.css";
 import Navbar from "@/components/Navbar";
 import Splash from "@/components/Splash";
 import Identity from "@/components/Identity";

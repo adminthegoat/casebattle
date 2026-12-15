@@ -7,6 +7,7 @@ import Gift from "./Gift";
 import { Item, useMarket } from "@/lib/items";
 import { seed, roll, hash } from "@/lib/rng";
 import { useStore } from "@/lib/store";
+import { Gold } from "./Solid";
 import { sound } from "@/lib/audio";
 import { Fast } from "./Navbar";
 import Stake from "./Stake";
@@ -326,7 +327,8 @@ export default function UpgraderWheel() {
               Выбери другую цель
             </div>
           )}
-          <div role="status" className="notice">
+          <div role="status" className="notice relative">
+            {result.startsWith("В инвентаре") && <Gold />}
             {busy ? (
               "Крутим…"
             ) : result ? (

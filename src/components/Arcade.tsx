@@ -1,5 +1,5 @@
 "use client";
-import { Solid, Burst } from "./Solid";
+import { Solid, Burst, Gold } from "./Solid";
 
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
@@ -102,14 +102,9 @@ export default function Arcade({ kind }: { kind: "tower" | "dice" | "coin" }) {
         <h1>{title}</h1>
         {!tower && <Fast />}
       </div>
-      <p>
-        {tower
-          ? "Поднимайся снизу вверх. На каждом уровне одна ловушка."
-          : dice
-            ? "Выбери диапазон на кубике."
-            : "Выбери сторону монеты."}
-      </p>
-      <div className="panel card">
+
+      <div className="panel card relative">
+        {!active && status.includes("Зачислено") && <Gold />}
         <Stake key={s.currency} value={stake} change={bet} disabled={active} />
         {tower ? (
           <div className="tower relative">

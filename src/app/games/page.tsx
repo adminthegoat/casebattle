@@ -7,6 +7,8 @@ const games = [
   ["Башня", "tower"],
   ["Кубик", "dice"],
   ["Монетка", "coin"],
+  ["Дорога", "road"],
+  ["Карточки", "cards"],
 ];
 export default function Page() {
   return (
@@ -23,16 +25,24 @@ export default function Page() {
             <div
               className="gameArt"
               style={
-                i === 1
+                i >= 6
                   ? {
                       background:
-                        "url(/casebattle/rocket.webp) center/contain no-repeat",
+                        "url(/casebattle/night.webp) " +
+                        (i === 6 ? "left" : "right") +
+                        " center/200% 100% no-repeat",
                       mixBlendMode: "normal",
                     }
-                  : {
-                      backgroundPosition:
-                        (i % 2) * 100 + "% " + Math.floor(i / 2) * 50 + "%",
-                    }
+                  : i === 1
+                    ? {
+                        background:
+                          "url(/casebattle/rocket.webp) center/contain no-repeat",
+                        mixBlendMode: "normal",
+                      }
+                    : {
+                        backgroundPosition:
+                          (i % 2) * 100 + "% " + Math.floor(i / 2) * 50 + "%",
+                      }
               }
             />
             <span>{n}</span>

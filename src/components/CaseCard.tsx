@@ -4,14 +4,15 @@ import { Item } from "@/lib/items";
 import { drop } from "@/lib/rng";
 import { useStore } from "@/lib/store";
 import { useMoney } from "@/lib/money";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import Gift from "./Gift";
 import Modal from "./Modal";
 import { Wallet } from "./BalanceBadge";
-import { Fast } from "./Navbar";
+import Quick from "./Quick";
+import { Gold } from "./Solid";
 import { sound } from "@/lib/audio";
 export function Chest({ index }: { index: number }) {
   const classic = index >= 15,
@@ -36,97 +37,130 @@ function Room({ box: c, close }: { box: Box; close: () => void }) {
   const s = useStore(),
     money = useMoney(),
     reduce = useReducedMotion();
+
+  const [count, choose] = useState(1);
   const [round, set] = useState<{
-    prize: Item;
-    strip: Item[];
+    strips: Item[][];
+    duration: number;
+    id: number;
     rolling: boolean;
-    number: number;
   } | null>(null);
-  const idle = useMemo(() => [...c.pool.slice(-2), ...c.pool, ...c.pool], [c]);
-  const rolling = !!round?.rolling;
+  const rolling = !!round?.rolling,
+    cost = c.price * count;
   useEffect(() => {
-    if (!rolling) return;
+    if (!round?.rolling) return;
     const ticks = [
       65, 136, 214, 301, 398, 510, 647, 810, 1018, 1280, 1640, 2100,
-    ].map((t) => setTimeout(() => sound("tick"), t));
+    ].map((t) => setTimeout(() => sound("tick"), (t * round.duration) / 2500));
     const timer = setTimeout(() => {
-      set((r) => r && { ...r, rolling: false });
+      set({ ...round, rolling: false });
       sound("win");
-    }, 2520);
+    }, round.duration + 20);
     return () => {
       clearTimeout(timer);
       ticks.forEach(clearTimeout);
     };
-  }, [rolling]);
+  }, [round]);
+  const idle = Array.from({ length: count }, (_, i) =>
+    Array.from(
+      { length: 7 },
+      (_, j) => c.pool[(c.index + 3 * i + 7 * j) % c.pool.length],
+    ),
+  );
   function open() {
-    if (rolling || !s.deduct(c.price)) return;
-    const prize = drop(c);
-    if (prize.cash) s.addBalance(prize.value);
-    else s.addItem(prize);
-    s.logBet(c.name, c.price, prize.value);
-    const instant = s.fast || reduce;
-    const strip = [
-      ...idle.slice(0, 6),
+    if (rolling || s.balance < cost) return;
+    const prizes = idle.map(() => drop(c));
+    if (!s.openBatch(c.name, c.price, prizes)) return;
+    const strips = prizes.map((prize, i) => [
+      ...idle[i].slice(0, 6),
       ...Array.from({ length: 14 }, () => drop(c)),
       prize,
-      ...c.pool.slice(0, 4),
-    ];
-    set({ prize, strip, rolling: !instant, number: (round?.number ?? 0) + 1 });
-    sound(instant ? "win" : "roll");
+      ...idle[i].slice(-4),
+    ]);
+    set({
+      strips,
+      duration: s.caseQuick ? 2500 : 5000,
+      id: (round?.id ?? 0) + 1,
+      rolling: !reduce,
+    });
+    sound(reduce ? "win" : "roll");
   }
-  const result = round?.prize;
+  const results =
+    round && !rolling ? round.strips.map((strip) => strip[20]) : [];
   return (
     <Modal title={c.name} close={close}>
       <div className="caseRoom">
-        <div className="window" aria-hidden>
-          <div
-            key={round?.number}
-            className={
-              "strip " + (rolling ? "running" : round ? "stopped" : "")
-            }
-          >
-            {(round?.strip || idle).map((x, j) => (
-              <div key={j}>
-                <Gift item={x} />
-                <b>{x.cash ? money(x.value) : x.name}</b>
+        <div
+          className={"reels " + (count > 2 ? "compactReels" : "")}
+          style={
+            {
+              "--time": (round?.duration ?? 5000) + "ms",
+            } as React.CSSProperties
+          }
+        >
+          {(round?.strips ?? idle).map((strip, i) => (
+            <div className="window" key={i} aria-hidden>
+              <div
+                key={round?.id}
+                className={
+                  "strip " + (rolling ? "running" : round ? "stopped" : "")
+                }
+              >
+                {strip.map((x, j) => (
+                  <div key={j}>
+                    <Gift item={x} play={!!results.length && j === 20} />
+                    <b>{money(x.value)}</b>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          <ChevronDown size={28} />
+              <ChevronDown size={23} />
+            </div>
+          ))}
+          {!!results.length && <Gold key={round?.id} />}
         </div>
         <div className="notice" role="status">
-          {rolling ? (
-            "Открываем…"
-          ) : result ? (
-            result.cash ? (
-              "На баланс +" + money(result.value)
-            ) : (
-              <Link className="underline" href="/profile">
-                {result.name} · В инвентаре
-              </Link>
-            )
-          ) : (
-            "Под указателем появится твой выигрыш"
-          )}
+          {rolling
+            ? "Открываем…"
+            : results.length > 0 && (
+                <Link href="/profile">
+                  {results
+                    .map((x) => (x.cash ? "+" + money(x.value) : x.name))
+                    .join(" · ")}
+                </Link>
+              )}
+        </div>
+        <div className="caseCount" role="group" aria-label="Количество кейсов">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              disabled={rolling}
+              aria-pressed={count === n}
+              onClick={() => {
+                choose(n);
+                set(null);
+              }}
+            >
+              ×{n}
+            </button>
+          ))}
         </div>
         <div className="spinControls">
-          {rolling || s.balance >= c.price ? (
+          {rolling || s.balance >= cost ? (
             <button className="btn" disabled={rolling} onClick={open}>
-              Крутить · {money(c.price)}
+              Крутить · {money(cost)}
             </button>
           ) : (
             <Wallet />
           )}
-          <Fast />
+          <Quick on={s.caseQuick} change={s.toggleQuick} disabled={rolling} />
         </div>
-        {!rolling && s.balance < c.price && (
-          <p>Не хватает {money(c.price - s.balance)}</p>
+        {!rolling && s.balance < cost && (
+          <p>Не хватает {money(cost - s.balance)}</p>
         )}
-        <h3>Что может выпасть</h3>
+        <h3>Содержимое</h3>
         <div className="prizes">
           {c.pool.map((x, j) => (
             <div key={j}>
-              <small>{Number(c.odds[j].toFixed(2))}%</small>
               <Gift item={x} small />
               <b>{x.name}</b>
               <p>{money(x.value)}</p>

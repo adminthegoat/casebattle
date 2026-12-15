@@ -245,8 +245,7 @@ main.wrap {
   font-weight: 700;
   line-height: 1;
 }
-em,
-.splash span {
+em {
   font-family: "Cormorant Garamond Variable", Georgia, serif;
   font-style: italic;
   font-weight: 550;
@@ -360,34 +359,6 @@ footer.wrap {
 }
 footer a {
   text-decoration: underline;
-}
-.splash {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #050505;
-  color: #fff;
-  z-index: 100;
-}
-.splash span {
-  font-size: clamp(53px, 9vw, 108px);
-  font-weight: 500;
-}
-.splash > div {
-  position: absolute;
-  top: 64%;
-  background: #ffffff24;
-  width: 145px;
-  height: 2px;
-}
-.splash > div > div {
-  height: 100%;
-  background: white;
-  transform-origin: left;
-}
-body:has(.intro-running) .hero > * {
-  animation: none;
 }
 body:has(dialog[open]) {
   overflow: hidden;
@@ -560,11 +531,6 @@ td p {
   }
 }
 
-body:has(.intro-running) header,
-body:has(.intro-running) main,
-body:has(.intro-running) nav {
-  visibility: hidden;
-}
 .card,
 .sheet {
   border-radius: 22px;
@@ -694,7 +660,8 @@ button[aria-pressed="false"] {
     filter: blur(1px);
   }
 }
-.fast * {
+.fast .game:not(.journey) *,
+.fast .upgrader * {
   animation-duration: 0s !important;
   transition-duration: 0s !important;
 }
@@ -874,9 +841,6 @@ button[aria-pressed="false"] {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-  .splash {
-    display: none;
   }
 }
 

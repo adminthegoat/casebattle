@@ -1,0 +1,435 @@
+.reels {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  display: grid;
+  gap: 4px;
+}
+.reels .window {
+  height: 151px;
+  background:
+    radial-gradient(ellipse at 50% 20%, #90764926, transparent 58%), var(--bg);
+}
+.reels .window:before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 58px);
+  border-inline: 1px solid #deb26455;
+  background: #dfb4400d;
+}
+.reels .window > svg {
+  color: #e6b64e;
+}
+.reels .strip > div {
+  justify-items: center;
+  gap: 3px;
+}
+.reels .strip b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.compactReels .window {
+  height: clamp(72px, 11vh, 98px);
+  border-radius: 12px;
+}
+.compactReels .strip {
+  top: 3px;
+}
+.compactReels .strip > div {
+  padding: 0;
+  gap: 0;
+}
+.compactReels .strip .gift {
+  height: clamp(47px, calc(11vh - 26px), 72px);
+  width: clamp(47px, calc(11vh - 26px), 72px);
+}
+.compactReels .window > svg {
+  height: 14px;
+  top: -3px;
+}
+.strip.stopped > div:not(:nth-child(21)) {
+  opacity: 0.45;
+  transition: opacity 0.4s;
+}
+.caseCount {
+  display: flex;
+  gap: 4px;
+  max-width: 380px;
+  margin: 0 auto 15px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  padding: 4px;
+}
+.caseCount button {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 36px;
+  border-radius: 25px;
+}
+.caseCount button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.caseRoom .notice:empty {
+  min-height: 14px;
+  padding: 0;
+}
+.caseRoom .btn {
+  font-size: clamp(12px, 3.8vw, 15px);
+}
+@keyframes prizeTurn {
+  from {
+    transform: perspective(420px) rotateY(-100deg) scale(0.7);
+  }
+  55% {
+    transform: perspective(420px) rotateY(18deg) scale(1.09);
+    filter: drop-shadow(0 0 15px #f7bd4d99);
+  }
+}
+.goldShower {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: clip;
+  perspective: 500px;
+}
+.goldShower i,
+.sheet .goldShower i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid #ffe888;
+  background: linear-gradient(130deg, #fff8c5, #f99e17 70%);
+  box-shadow:
+    2px 2px #b16a07,
+    0 0 12px #ffc85496;
+  animation: winGold 1.3s cubic-bezier(0.16, 0.62, 0.47, 1) both;
+}
+@keyframes winGold {
+  from {
+    transform: translateZ(-90px) scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(var(--dx), var(--dy), 80px) rotateY(430deg)
+      rotateX(30deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--dx), calc(var(--dy) + 165px), 105px)
+      rotateY(855deg) rotateX(210deg);
+  }
+}
+.journey .btn {
+  padding-inline: 10px;
+}
+.journey .panel {
+  overflow: hidden;
+}
+.crossing,
+.deck {
+  margin-top: 16px;
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.deck button {
+  border-radius: 15px;
+  perspective: 610px;
+  aspect-ratio: 1.28;
+  opacity: 1;
+  position: relative;
+}
+.turnCard,
+.turnCard > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.turnCard {
+  transform-style: preserve-3d;
+  transition: transform 0.68s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.deck button:enabled:hover .turnCard {
+  transform: translateY(-3px) rotateX(8deg);
+}
+.turnCard.revealed {
+  transform: rotateY(180deg);
+}
+.turnCard > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  backface-visibility: hidden;
+  border: 1px solid #bf914e;
+  box-shadow:
+    inset 0 0 0 4px #12172d,
+    inset 0 0 0 5px #f1c97970;
+  font-size: 13px;
+}
+.back {
+  background:
+    repeating-linear-gradient(45deg, #fff0 0 5px, #ffeeb608 5px 6px),
+    linear-gradient(145deg, #334170, #12162f 80%);
+  color: #ffd584;
+}
+.back svg {
+  filter: drop-shadow(0 2px 0 #b37321);
+}
+.obverse {
+  transform: rotateY(180deg);
+  background: linear-gradient(
+    130deg,
+    #db8716,
+    #fff3aa 33%,
+    #ecab36 64%,
+    #fff5b4
+  );
+  color: #6e3707;
+  overflow: hidden;
+}
+.revealed .obverse:after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(105deg, transparent 35%, #fff9, transparent 65%);
+  animation: glint 0.7s 0.3s both;
+}
+@keyframes glint {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100%;
+  }
+}
+.obverse.trap {
+  background: linear-gradient(125deg, #6e1d35, #ea463a);
+  color: white;
+}
+.crossing {
+  grid-template-columns: repeat(7, 1fr);
+  height: clamp(240px, 38vh, 355px);
+  border-radius: 17px;
+  position: relative;
+  overflow: hidden;
+  gap: 0;
+  background: #252934;
+  isolation: isolate;
+}
+.curb {
+  background: repeating-linear-gradient(#686775 0 31px, #595963 31px 33px);
+  border-right: 4px solid #ffd06b;
+}
+.lane {
+  position: relative;
+  border-right: 2px dashed #ffffff47;
+  background: linear-gradient(90deg, transparent, #ffffff08, transparent);
+}
+.lane > span {
+  left: 0;
+  position: absolute;
+  bottom: 6%;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(10px, 2.7vw, 13px);
+  padding-block: 3px;
+  background: #161923df;
+  color: #f6e8cd;
+  font-weight: 750;
+  z-index: 1;
+}
+.lane.blocked {
+  background: #1d625670;
+}
+.lane.blocked > span {
+  color: #90f3c1;
+}
+.traffic {
+  position: absolute;
+  inset: 0;
+}
+.lane:nth-child(odd) .traffic {
+  transform: rotate(180deg);
+}
+.car {
+  position: absolute;
+  left: 20%;
+  width: 60%;
+  height: 22%;
+  top: -23%;
+  border-radius: 26% 26% 32% 32%;
+  background:
+    linear-gradient(90deg, #fffc, transparent 14% 82%, #0005),
+    var(--paint, #f15339);
+  box-shadow:
+    0 4px 5px #0007,
+    inset 0 -3px 1px #fff3;
+  animation: drive 2.2s linear infinite;
+}
+.car:before {
+  content: "";
+  position: absolute;
+  inset: 16% 9% 25%;
+  background: linear-gradient(
+    #212536,
+    #5d6e87 26%,
+    var(--paint, #f15339) 27% 62%,
+    #263849 63%
+  );
+  border-radius: 22%;
+}
+.car:after {
+  content: "";
+  position: absolute;
+  inset: 88% 9% 6%;
+  border-inline: 5px solid #fff3b1;
+  box-shadow: 0 5px 8px #fff9a6;
+}
+.lane:nth-child(odd) .car {
+  --paint: #439fff;
+  animation-duration: 1.7s;
+  animation-delay: -0.51s;
+}
+.lane:nth-child(3n) .car {
+  --paint: #ffbf3e;
+  animation-duration: 2.6s;
+  animation-delay: -1.6s;
+}
+.lane:nth-child(4n) .car {
+  --paint: #aa8aff;
+  animation-delay: -1s;
+}
+@keyframes drive {
+  to {
+    top: 105%;
+  }
+}
+.lane.collision .car {
+  animation: impactDrive 1s linear both;
+}
+@keyframes impactDrive {
+  0% {
+    top: -23%;
+  }
+  50% {
+    top: 39%;
+  }
+  100% {
+    top: 106%;
+  }
+}
+.gate {
+  position: absolute;
+  top: 31%;
+  left: 5%;
+  width: 90%;
+  height: 8px;
+  transform-origin: left center;
+  background: repeating-linear-gradient(115deg, #fff 0 6px, #ff542f 6px 12px);
+  border-radius: 3px;
+  box-shadow: 0 3px 4px #0007;
+  animation: lower 0.45s 0.26s both;
+}
+@keyframes lower {
+  from {
+    transform: perspective(100px) rotateY(-89deg);
+  }
+}
+.runner {
+  position: absolute;
+  top: 50%;
+  width: 19%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transition: left 0.45s ease-in-out;
+}
+.astro {
+  width: 100%;
+  height: 100%;
+  background: url(/casebattle/night.webp) left center/200% 100% no-repeat;
+  filter: drop-shadow(0 4px 4px #0006);
+}
+.hopping {
+  animation: hop 0.5s ease;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-13px) rotate(-10deg);
+  }
+}
+.flung {
+  animation: flung 0.56s 0.43s cubic-bezier(0.39, 0.03, 0.69, 0.66) both;
+}
+@keyframes flung {
+  to {
+    transform: translate(65%, -370%) rotate(490deg) scale(0.6);
+    opacity: 0;
+  }
+}
+.impact .burst {
+  animation-delay: 0.43s;
+}
+@media (max-width: 500px) {
+  .deck button {
+    aspect-ratio: 1;
+  }
+  .journey .panel {
+    padding: 13px;
+  }
+  .caseRoom .spinControls {
+    margin-bottom: 13px;
+  }
+  .caseRoom .strip b {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goldShower,
+  .impact,
+  .flung {
+    display: none;
+  }
+  .traffic .car {
+    top: 5%;
+  }
+}
+
+.journey .lane > span {
+  font-variant-numeric: tabular-nums;
+}
+.journey .runner {
+  z-index: 2;
+}
+@media (max-width: 370px) {
+  .compactReels .strip b {
+    font-size: 10px;
+  }
+  .caseRoom .spinControls .btn {
+    padding-inline: 7px;
+  }
+  .journey .btn {
+    font-size: 13px;
+  }
+}
+@media (max-width: 680px) and (max-height: 850px) {
+  .playcard .gameArt {
+    width: clamp(72px, 11vh, 106px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip.running {
+    transform: translate3d(-2460px, 0, 0);
+  }
+}

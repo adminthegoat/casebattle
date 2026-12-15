@@ -10,6 +10,52 @@ export const sections = [
   ["Премиум", "Корона", "Валькирия", "Дракон", "Сверхновая"],
   ["Telegram", "Самолётик", "Звёзды", "TON", "Сердце канала"],
 ];
+const themes = [
+  "Money Pot|Star Notepad",
+  "Clover Pin|Lucky Locket",
+  "Lol Pop|Hypno Lollipop",
+  "Vice Cream|Pool Float|Surge Board",
+  "Tama Gadget|Input Key",
+  "Low Rider|Swiss Watch",
+  "Bow Tie|Top Hat",
+  "Eternal Rose|Perfume Bottle",
+  "Victory Medal|Hanging Star",
+  "Spiced Wine|Spring Basket",
+  "Mad Pumpkin|Witch Hat|Flying Broom",
+  "Spy Agaric|Hex Pot",
+  "Snow Mittens|Snow Globe",
+  "Santa Hat|Jingle Bells",
+  "Winter Wreath|Xmas Stocking|Sleigh Bell",
+  "Sky Stilettos|Rare Bird",
+  "Neko Helmet|Scared Cat",
+  "Jack-in-the-Box|B-Day Candle",
+  "Snow Globe|Ice Cream",
+  "Moon Pendant|Eternal Candle",
+  "Myth Mask|Crystal Ball",
+  "Jelly Bunny|Bunny Muffin",
+  "Toy Bear|Bling Binky",
+  "Diamond Ring|Signet Ring",
+  "Heroic Helmet|Light Sword",
+  "Pet Snake|Lunar Snake",
+  "Astral Shard|Stellar Rocket",
+  "Durov's Cap|Durov's Glasses",
+  "Hanging Star|Star Notepad",
+  "Ion Gem|Gem Signet",
+  "Trapped Heart|Heart Locket|Love Potion",
+];
+function gifts(items: Item[], i: number, start: number, count: number) {
+  const pool = new Set<Item>(items.slice(start, start + Math.ceil(count / 2)));
+  const matches = themes[i].split("|");
+  for (const item of items) if (matches.includes(item.name)) pool.add(item);
+  // Walk through different price bands without repeating adjacent collections.
+  for (let k = 0; k < items.length && pool.size < count; k++)
+    pool.add(items[(start + i * 7 + k * 17) % items.length]);
+  for (const x of items) {
+    if (pool.size >= count) break;
+    pool.add(x);
+  }
+  return [...pool].sort((a, b) => a.value - b.value);
+}
 export type Box = {
   name: string;
   index: number;
@@ -33,20 +79,21 @@ export function useCases() {
               tier: k,
               value: Math.round(price * f * 100) / 100,
             }));
+          const extra = gifts(items.slice(0, 40), i, i * 3, 8);
           const nftChance = [0.15, 0.55, 0.03][i];
           return {
             name,
             index: i,
             group,
             price,
-            pool: [...cash, ...items.slice(i * 3, i * 3 + 3)],
+            pool: [...cash, ...extra],
             odds: [
               34 - nftChance,
               33,
               23,
               9,
               1,
-              ...Array(3).fill(nftChance / 3),
+              ...extra.map(() => nftChance / extra.length),
             ],
           };
         }
@@ -56,8 +103,12 @@ export function useCases() {
             : i >= 27
               ? [2, 25, 57, 88][i - 27]
               : (i - 15) * 9;
-        const pool = items.slice(start, i === 26 ? undefined : start + 12);
-        const weights = pool.map((_, j) => Math.pow(0.76, j)),
+        const pool = gifts(items, i, start, i === 26 ? 32 : 22);
+        const weights = pool.map(
+            (_, j) =>
+              Math.pow(0.87, j) /
+              Math.max(1, pool[j].value / items[start].value),
+          ),
           total = weights.reduce((a, b) => a + b, 0),
           odds = weights.map((r) => (100 * r) / total);
         return {

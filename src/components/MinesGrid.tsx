@@ -1,5 +1,5 @@
 "use client";
-import { Burst } from "./Solid";
+import { Burst, Gold } from "./Solid";
 
 import { sound } from "@/lib/audio";
 import { useMoney } from "@/lib/money";
@@ -108,7 +108,12 @@ export default function MinesGrid() {
           </label>
         </div>
         <div className="grid grid-cols-5 gap-2 my-5 relative">
-          {status && !active && hit < 0 && <Burst win />}
+          {status && !active && hit < 0 && (
+            <>
+              <Burst win />
+              <Gold />
+            </>
+          )}
           {Array.from({ length: 25 }, (_, i) => (
             <button
               aria-label={

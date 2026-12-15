@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Stake from "@/components/Stake";
-import { Burst } from "@/components/Solid";
+import { Burst, Gold } from "@/components/Solid";
 import { useMoney } from "@/lib/money";
 import { useStore } from "@/lib/store";
 import { sound } from "@/lib/audio";
@@ -91,6 +91,7 @@ export default function Rocket() {
           }
         >
           <b>×{x.toFixed(2)}</b>
+          {!!result && <Gold />}
           <div
             className="craft"
             style={{
