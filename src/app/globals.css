@@ -371,8 +371,6 @@ dialog {
   margin: auto;
   max-height: 92dvh;
 }
-dialog[open],
-.game,
 .profile,
 .tile svg {
   animation: rise 0.26s ease-out;

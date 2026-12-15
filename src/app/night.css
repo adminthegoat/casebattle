@@ -136,8 +136,7 @@
 .journey .panel {
   overflow: hidden;
 }
-.crossing,
-.deck {
+.crossing {
   margin-top: 16px;
   display: grid;
   gap: 9px;
@@ -358,7 +357,7 @@
 .astro {
   width: 100%;
   height: 100%;
-  background: url(/casebattle/night.webp) left center/200% 100% no-repeat;
+  overflow: visible;
   filter: drop-shadow(0 4px 4px #0006);
 }
 .hopping {

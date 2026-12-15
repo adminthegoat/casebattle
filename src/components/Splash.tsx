@@ -6,7 +6,7 @@ import styles from "./Splash.module.css";
 export default function Splash() {
   const [visible, set] = useState(true);
   useEffect(() => {
-    const timer = setTimeout(() => set(false), 200);
+    const timer = setTimeout(() => set(false), 1250);
     return () => clearTimeout(timer);
   }, []);
   if (!visible) return null;

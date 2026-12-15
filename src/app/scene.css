@@ -1,0 +1,329 @@
+.curtain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #050609;
+  z-index: 95;
+  opacity: 0;
+  transition: opacity 0.38s ease-out;
+}
+.leaving .curtain {
+  opacity: 0.94;
+  transition: opacity 0.19s ease-in;
+  pointer-events: auto;
+}
+.pageEnter {
+  animation: appear 0.42s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+dialog[open] {
+  animation: present 0.32s ease-out;
+}
+dialog[open]::backdrop {
+  animation: shade 0.3s ease-out;
+}
+dialog.closing,
+.leaving dialog[open] {
+  animation: dismiss 0.2s ease-in forwards;
+  pointer-events: none;
+}
+dialog.closing::backdrop {
+  animation: unshade 0.2s ease-out forwards;
+}
+@keyframes present {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.98;
+  }
+}
+@keyframes dismiss {
+  to {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.98;
+  }
+}
+@keyframes shade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes unshade {
+  to {
+    opacity: 0;
+  }
+}
+body,
+header,
+.panel,
+.card,
+nav,
+.chest,
+.sheet,
+.hero {
+  transition:
+    background-color 0.42s ease,
+    color 0.36s ease,
+    border-color 0.4s,
+    box-shadow 0.3s,
+    transform 0.28s;
+}
+.game.tableGame {
+  width: min(100%, 1080px);
+}
+.tableGame .panel > label,
+.tableGame .panel > .flex {
+  max-width: 400px;
+  margin-inline: auto;
+}
+.tableGame .panel > label {
+  display: block;
+}
+.deck {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-color: #b78740 var(--shade);
+  scrollbar-width: thin;
+  padding: 12px 4px 17px;
+}
+.deck button {
+  scroll-snap-align: center;
+  flex: 1 0 94px;
+  aspect-ratio: 0.69;
+}
+.deck button:focus-visible {
+  outline-offset: 1px;
+}
+.deck .back {
+  background:
+    radial-gradient(ellipse, #31437855, transparent 70%),
+    repeating-linear-gradient(45deg, transparent 0 6px, #fff1 6px 7px),
+    linear-gradient(150deg, #304677, #111830);
+}
+.deck .back:before {
+  content: "";
+  position: absolute;
+  inset: 29% 18%;
+  border-radius: 50%;
+  border: 1px solid #ffc87255;
+  box-shadow: 0 0 0 4px #f4c65512;
+}
+.deck small {
+  position: absolute;
+  top: 10px;
+  left: 11px;
+  font-size: 12px;
+}
+.deck small:last-child {
+  inset: auto 11px 10px auto;
+  rotate: 180deg;
+}
+.deck .gift {
+  width: 65%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.deck .obverse b {
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+}
+.rowTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.rowTools button {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+@media (min-width: 1090px) {
+  .rowTools {
+    justify-content: center;
+  }
+  .rowTools button {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .deck button {
+    flex-basis: clamp(82px, 27vw, 122px);
+  }
+}
+.spaceCat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.runner {
+  width: 17%;
+  max-width: 85px;
+}
+.helmet {
+  transform-origin: 60px 69px;
+}
+.look {
+  transform: translateX(6px);
+}
+.eyes {
+  transform-origin: 61px 44px;
+}
+.waveArm {
+  transform-origin: 80px 81px;
+}
+.sleeve {
+  transform-origin: 39px 77px;
+}
+.footA,
+.footB {
+  transform-origin: 60px 92px;
+}
+.catTail {
+  transform-origin: 45px 96px;
+  animation: sway 1.8s ease-in-out infinite alternate;
+}
+.resting .helmet {
+  animation: nod 4.8s ease-in-out infinite;
+}
+.resting .look {
+  animation: glance 4.8s ease-in-out infinite;
+}
+.resting .waveArm {
+  animation: greet 4.8s ease-in-out infinite;
+}
+.resting .eyes {
+  animation: blink 4.8s ease-in-out infinite;
+}
+.hopping .footA,
+.hopping .waveArm,
+.hopping .footB,
+.hopping .sleeve {
+  animation: dash 0.23s ease-in-out 2 alternate;
+}
+.hopping .footB,
+.hopping .sleeve {
+  animation-direction: alternate-reverse;
+}
+@keyframes dash {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(32deg);
+  }
+}
+@keyframes sway {
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes glance {
+  0%,
+  15%,
+  83%,
+  100% {
+    transform: translateX(6px);
+  }
+  25%,
+  72% {
+    transform: translateX(-1px);
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  20%,
+  75% {
+    transform: translateY(2px);
+  }
+  35%,
+  58% {
+    transform: rotate(-6deg) translateY(-2px);
+  }
+}
+@keyframes blink {
+  0%,
+  15%,
+  19%,
+  73%,
+  77%,
+  100% {
+    transform: scaleY(1);
+  }
+  17%,
+  75% {
+    transform: scaleY(0.05);
+  }
+}
+@keyframes greet {
+  0%,
+  26%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  36%,
+  49%,
+  62% {
+    transform: rotate(-130deg);
+  }
+  42%,
+  55% {
+    transform: rotate(-71deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pageEnter,
+  .spaceCat * {
+    animation: none !important;
+  }
+  .deck {
+    scroll-behavior: auto;
+  }
+  .curtain {
+    display: none;
+  }
+}
+
+.deck .obverse b {
+  max-width: 100%;
+  font-size: clamp(10px, 2.7vw, 12px);
+}
+.deck .obverse .gift {
+  flex-shrink: 1;
+  min-height: 0;
+}
+.deck .obverse {
+  padding-block: 8px;
+}
+.curb + .lane {
+  border-left: 0;
+}
+.crossing .runner {
+  left: clamp(8.6%, var(--at), 91.4%);
+}
+
+.deck .back small::before {
+  content: attr(data-index);
+}

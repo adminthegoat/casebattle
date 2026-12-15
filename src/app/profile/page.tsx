@@ -4,7 +4,7 @@ import { useMoney } from "@/lib/money";
 import { Wallet } from "@/components/BalanceBadge";
 import { Avatar, useProfile } from "@/components/Identity";
 import ItemRarity from "@/components/ItemRarity";
-import Link from "next/link";
+import Link from "@/components/FadeLink";
 export default function Page() {
   const s = useStore(),
     u = useProfile(),
@@ -13,9 +13,6 @@ export default function Page() {
     <>
       <div className="between">
         <h1>Профиль</h1>
-        <Link className="underline" href="/gifts">
-          Каталог NFT
-        </Link>
       </div>
       <div className="profile between card">
         <div className="flex items-center gap-4">

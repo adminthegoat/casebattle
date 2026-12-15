@@ -1,7 +1,7 @@
 "use client";
 import { useMoney } from "@/lib/money";
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/FadeLink";
 import { motion, useReducedMotion } from "framer-motion";
 import Gift from "./Gift";
 import { Item, useMarket } from "@/lib/items";

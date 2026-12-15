@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/FadeLink";
 import { ArrowUpRight } from "lucide-react";
 const games = [
   ["Апгрейд", "upgrader"],
@@ -15,9 +15,6 @@ export default function Page() {
     <div className="arcade">
       <div className="heading between">
         <h1>Игры</h1>
-        <Link href="/gifts">
-          Каталог NFT <ArrowUpRight size={18} />
-        </Link>
       </div>
       <div className="grid grid-cols-2 gap-3">
         {games.map(([n, url], i) => (

@@ -7,7 +7,7 @@ import { useMoney } from "@/lib/money";
 import { useState, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/FadeLink";
 import Gift from "./Gift";
 import Modal from "./Modal";
 import { Wallet } from "./BalanceBadge";

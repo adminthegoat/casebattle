@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Sparkle, X } from "lucide-react";
+import { CardRow } from "./CardRow";
+import Astro from "./Astro";
+import { Item, useMarket } from "@/lib/items";
 import { useStore } from "@/lib/store";
 import { useMoney } from "@/lib/money";
 import { sound } from "@/lib/audio";
@@ -13,6 +15,7 @@ type Round = {
   picks: number[];
   traps: number[];
   payout?: number;
+  rewards?: (Item | null)[];
 };
 const lanes = [0, 1, 2, 3, 4, 5],
   deck = Array.from({ length: 9 }, (_, i) => i);
@@ -38,11 +41,16 @@ function Road({ round, busy }: { round?: Round; busy: boolean }) {
           </div>
         );
       })}
-      <div className="runner" style={{ left: ((at + 0.5) * 100) / 7 + "%" }}>
+      <div
+        className="runner"
+        style={{ "--at": ((at + 0.5) * 100) / 7 + "%" } as React.CSSProperties}
+      >
         <div
           key={at}
-          className={"astro " + (hit ? "flung" : busy ? "hopping" : "")}
-        />
+          className={"astro " + (hit ? "flung" : busy ? "hopping" : "resting")}
+        >
+          <Astro />
+        </div>
         {hit && (
           <span className="impact">
             <Burst />
@@ -63,6 +71,7 @@ export default function Journey({ mode }: { mode: "road" | "cards" }) {
   const [stake, bet] = useState(20),
     [round, set] = useState<Round>(),
     [busy, lock] = useState(false);
+  const items = useMarket((m) => m.items);
   const s = useStore(),
     money = useMoney(),
     reduce = useReducedMotion();
@@ -94,7 +103,11 @@ export default function Journey({ mode }: { mode: "road" | "cards" }) {
     if (r.payout === undefined) localStorage.setItem(key, JSON.stringify(r));
     else {
       localStorage.removeItem(key);
-      s.addBalance(r.payout);
+      const gift = r.rewards?.at(-1);
+      if (r.payout && gift && !gift.cash) {
+        s.addItem(gift);
+        s.addBalance(r.payout - gift.value);
+      } else s.addBalance(r.payout);
       s.logBet(title, r.stake, r.payout);
     }
     set(r);
@@ -113,16 +126,36 @@ export default function Journey({ mode }: { mode: "road" | "cards" }) {
   function choose(i: number) {
     if (!round || busy || !active || picks.includes(i)) return;
     const lost = road ? Math.random() < 0.2 : round.traps.includes(i);
+    const rewards = [...(round.rewards ?? Array(n).fill(null))];
+    if (!road && !lost) {
+      const total = value(n + 1);
+      const affordable = items.filter((x) => x.value <= total);
+      const options = affordable.slice(-8);
+      const prize = options[Math.floor(Math.random() * options.length)] ?? {
+        cash: true,
+        name: "Баланс",
+        tier: 0,
+        value: total,
+      };
+      rewards[n] = prize;
+    }
     lock(true);
     save({
+      rewards,
       ...round,
       picks: [...picks, i],
       payout: lost ? 0 : n + 1 === (road ? 6 : 7) ? value(n + 1) : undefined,
     });
   }
   const cash = round?.payout;
+  const latest = round?.rewards?.[n - 1];
+  const gift = latest && !latest.cash && cash !== 0 ? latest : null;
+  const rest = gift ? +(value(n) - gift.value).toFixed(2) : 0;
+  const prizeText = gift
+    ? gift.name + (rest > 0 ? " + " + money(rest) : "")
+    : money(value(n));
   return (
-    <div className="game max-w-lg journey">
+    <div className={"game journey " + (road ? "max-w-lg" : "tableGame")}>
       <h1>{title}</h1>
       <div className="panel card">
         <Stake
@@ -135,50 +168,13 @@ export default function Journey({ mode }: { mode: "road" | "cards" }) {
           {road ? (
             <Road round={round} busy={busy} />
           ) : (
-            <div className="deck">
-              {deck.map((i) => {
-                const open = picks.includes(i),
-                  bad = round?.traps.includes(i);
-                return (
-                  <button
-                    key={i}
-                    disabled={!active || busy || open}
-                    aria-label={
-                      "Карта " +
-                      (i + 1) +
-                      (open
-                        ? bad
-                          ? ", ловушка"
-                          : ", золото ×" +
-                            factor(false, picks.indexOf(i) + 1).toFixed(2)
-                        : "")
-                    }
-                    onClick={() => choose(i)}
-                  >
-                    <span className={"turnCard " + (open ? "revealed" : "")}>
-                      <span className="back">
-                        <Sparkle fill="currentColor" />
-                      </span>
-                      <span className={"obverse " + (bad ? "trap" : "")}>
-                        {bad ? (
-                          <X />
-                        ) : (
-                          <>
-                            <Sparkle fill="currentColor" />
-                            {open && (
-                              <b>
-                                ×
-                                {factor(false, picks.indexOf(i) + 1).toFixed(2)}
-                              </b>
-                            )}
-                          </>
-                        )}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <CardRow
+              picks={picks}
+              traps={round?.traps ?? []}
+              rewards={round?.rewards ?? []}
+              choose={choose}
+              disabled={!active || busy}
+            />
           )}
           {!busy && !!cash && <Gold />}
         </div>
@@ -189,17 +185,21 @@ export default function Journey({ mode }: { mode: "road" | "cards" }) {
               : "Открываем…"
             : cash !== undefined
               ? cash
-                ? "Зачислено " + money(cash)
+                ? gift
+                  ? "В инвентаре · " + prizeText
+                  : "Зачислено " + money(cash)
                 : "Потеряно " + money(round!.stake)
               : road
                 ? "Полоса " +
                   n +
                   " / 6 · Далее ×" +
                   factor(true, n + 1).toFixed(2)
-                : "Золото " +
-                  (7 - n) +
-                  " · Ловушки 2 · Далее ×" +
-                  factor(false, n + 1).toFixed(2)}
+                : gift
+                  ? prizeText + " · Далее ×" + factor(false, n + 1).toFixed(2)
+                  : "Золото " +
+                    (7 - n) +
+                    " · Ловушки 2 · Далее ×" +
+                    factor(false, n + 1).toFixed(2)}
         </p>
         <div className="flex gap-2">
           {active || busy ? (
@@ -224,7 +224,9 @@ export default function Journey({ mode }: { mode: "road" | "cards" }) {
                 }}
               >
                 {n && !busy
-                  ? "Забрать " + money(value(n))
+                  ? gift
+                    ? "Забрать NFT" + (rest > 0 ? " + " + money(rest) : "")
+                    : "Забрать " + money(value(n))
                   : road
                     ? "Забрать"
                     : "Выбери карту"}

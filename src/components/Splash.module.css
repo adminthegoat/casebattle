@@ -8,9 +8,12 @@ MIT License, Copyright (c) anand_4957 (Anand Kotadiya) */
   background: var(--bg);
   color: var(--ink);
   pointer-events: none;
-  animation: clear 250ms 1s forwards;
+  animation: clear 540ms 620ms ease-in-out forwards;
 }
 @keyframes clear {
+  from {
+    opacity: 1;
+  }
   to {
     opacity: 0;
     visibility: hidden;

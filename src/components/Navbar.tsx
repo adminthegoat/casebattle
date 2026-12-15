@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/FadeLink";
 import { usePathname } from "next/navigation";
 import {
   House,
@@ -55,7 +55,7 @@ export default function Navbar() {
   }, [s.light, s.fast]);
   const current = ["/", "/cases"].includes(path)
     ? 0
-    : path === "/profile" || path === "/gifts"
+    : path === "/profile"
       ? 2
       : 1;
   return (

@@ -4,6 +4,8 @@ import "./globals.css";
 import "./arcade.css";
 import "./motion.css";
 import "./night.css";
+import "./scene.css";
+import { Curtain } from "@/components/FadeLink";
 import Navbar from "@/components/Navbar";
 import Splash from "@/components/Splash";
 import Identity from "@/components/Identity";
@@ -18,6 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <Identity>
           <Splash />
+          <Curtain />
           <Navbar />
           <main className="wrap">{children}</main>
           <footer className="wrap">

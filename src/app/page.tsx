@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/FadeLink";
 import { ArrowUpRight } from "lucide-react";
 import Catalog from "@/components/CaseCard";
 import { useMarket } from "@/lib/items";
