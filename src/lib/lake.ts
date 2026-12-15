@@ -1,6 +1,6 @@
 import * as T from "three";
 import { astroScene } from "./astroScene";
-import { fish, LakeState, pressure, rods } from "./fishing";
+import { fish, LakeState, pressure } from "./fishing";
 
 export function lake(host: HTMLElement, read: () => LakeState) {
   const {
@@ -94,16 +94,7 @@ export function lake(host: HTMLElement, read: () => LakeState) {
   orb(bob, 0xff4030, 0, 0.09, 0, 0.28, 0.38, 0.28);
   orb(bob, 0xffffff, 0, 0.035, 0, 0.29, 0.15, 0.29);
   box(bob, 0xff5930, 0, 0.35, 0, 0.05, 0.27, 0.05);
-  const rod = group(world),
-    grip = group(hand, 0.5, 0, 0.18);
-  box(rod, 0x31273b, 0, 1.23, 0, 0.052, 3.26, 0.052);
-  const handles = rods.map((r) =>
-    box(rod, r.color, 0, 0.12, 0, 0.115, 0.97, 0.115),
-  );
-  orb(rod, 0x222836, 0, 0.3, 0.11, 0.29, 0.29, 0.13);
-  for (let i = 0; i < 4; i++)
-    box(rod, 0xffcf81, 0, 0.82 + 0.66 * i, 0, 0.066, 0.093, 0.066);
-  const tip = group(rod, 0, 2.86, 0);
+  const grip = group(hand, 0.53, 0, 0.23);
   const line = new T.Line(
     new T.BufferGeometry().setAttribute(
       "position",
@@ -238,7 +229,7 @@ export function lake(host: HTMLElement, read: () => LakeState) {
     last = "";
   function tick(ms: number) {
     id = requestAnimationFrame(tick);
-    const { cast, outcome, ended, reduce, rod: rodIndex } = read(),
+    const { cast, outcome, ended, reduce } = read(),
       now = Date.now();
     const fighting = !!cast?.fight && !outcome;
     const stress = fighting ? pressure(cast!, now) / 100 : 0;
@@ -248,16 +239,10 @@ export function lake(host: HTMLElement, read: () => LakeState) {
         : 0;
     const biting = !!cast && !outcome && !fighting && now >= cast.bite,
       won = outcome === "caught",
-      key =
-        String(cast?.start) +
-        outcome +
-        biting +
-        rodIndex +
-        cast?.fight?.progress;
+      key = String(cast?.start) + outcome + biting + cast?.fight?.progress;
     if (reduce && !dirty && key === last) return;
     dirty = false;
     last = key;
-    handles.forEach((h, i) => (h.scale.x = i === rodIndex ? 0.115 : 0.001));
     const t = reduce ? 0 : ms / 1000,
       age = cast ? (now - cast.start) / 1000 : 0;
     const flight = cast
@@ -276,24 +261,20 @@ export function lake(host: HTMLElement, read: () => LakeState) {
     cat.position.y = 0.45 + Math.sin(t * 2) * 0.024;
     head.rotation.y = 0.24 + Math.sin(t * 0.96) * 0.22 - lift * 0.5;
     hand.rotation.z =
-      0.08 + Math.sin(t * 2) * 0.07 + raised * 0.7 + stress * 0.5 + pull * 0.16;
+      0.08 +
+      Math.sin(t * 2) * 0.07 +
+      raised * 0.7 +
+      stress * 0.5 +
+      pull * 0.38 +
+      0.65 * Math.sin(Math.PI * flight);
     tail.rotation.z = Math.sin(t * 2.6) * 0.22;
-    grip.getWorldPosition(rod.position);
-    rod.rotation.z =
-      -1.06 +
-      0.1 * Math.sin(t * 1.9) +
-      0.99 * Math.sin(Math.PI * flight) +
-      raised * 0.59 +
-      stress * 0.36 +
-      pull * 0.11;
-    rod.scale.y = [0.95, 1.02, 1.08][rodIndex];
-    tip.getWorldPosition(start);
+    grip.getWorldPosition(start);
     const distance = cast?.fight?.progress ?? 0;
     const reel = distance / 100;
     const x =
         0.98 +
         1.35 * flight -
-        ((won ? 1.58 : 1.35) * lift + reel * 1.58 * (1 - lift)) +
+        ((won ? 2.08 : 1.35) * lift + reel * 1.58 * (1 - lift)) +
         (fighting ? 0.2 * Math.sin(t * 5) : 0),
       z = 0.88 + 0.2 * flight + (fighting ? 0.4 * Math.sin(t * 4) : 0);
     bob.position.set(
@@ -302,7 +283,7 @@ export function lake(host: HTMLElement, read: () => LakeState) {
         ? 0.09 +
             Math.sin(t * 4) * 0.047 +
             1.85 * Math.sin(Math.PI * flight) +
-            raised * 1.98 +
+            raised * 1.45 +
             retract * 0.23 +
             (biting ? -0.38 + splash * 0.13 : 0)
         : 0.32,

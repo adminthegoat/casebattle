@@ -16,25 +16,6 @@
 .lakeView canvas {
   display: block;
 }
-.fishing .btn.catchNow {
-  background: #ffcd60;
-  color: #131829;
-}
-.biteBar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 6px;
-  background: #ffcd60;
-  width: 100%;
-  transform-origin: left;
-  animation: reelTime linear forwards;
-}
-@keyframes reelTime {
-  to {
-    transform: scaleX(0);
-  }
-}
 .floatFallback {
   position: absolute;
   left: 75%;
@@ -50,9 +31,7 @@
     translate: 0 5px;
   }
 }
-.biting .floatFallback {
-  top: 78%;
-}
+
 .arcade .playcard.lakeCard {
   grid-column: 1/-1;
   min-height: 158px;
@@ -102,57 +81,9 @@
   left: calc(60.5% - 6px);
   top: 69%;
 }
-.biting .floatFallback {
-  box-shadow: 0 0 0 6px #ffe79980;
-}
 
-.gearIcon {
-  width: 36px;
-  height: 36px;
-  flex: none;
-}
-.rig {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-top: 12px;
-}
-.rig button,
-.gearOption {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  border-radius: 14px;
-  padding: 10px;
-  background: var(--shade);
-  border: 1px solid var(--line);
-  text-align: left;
-  font-size: 14px;
-  font-weight: 750;
-}
-.rig button:enabled:hover,
-.gearOption:hover,
-.gearOption[aria-pressed="true"] {
-  border-color: var(--muted);
-}
-.gearOption {
-  width: 100%;
-  margin: 9px 0;
-  padding: 13px;
-}
-.rig button:disabled {
-  opacity: 0.86;
-}
-.gearOption small,
-.rig small {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 550;
-}
-.gearOption span,
-.rig button span {
-  flex: 1;
+.fishing .roadLevels {
+  margin-bottom: 10px;
 }
 .fishing .btn,
 .lakeView {
@@ -237,21 +168,9 @@
   height: clamp(190px, 30dvh, 330px);
 }
 @media (max-width: 490px) {
-  .rig button {
-    font-size: 13px;
-    gap: 4px;
-    padding: 8px 6px;
-  }
-  .rig .gearIcon {
-    width: 28px;
-    height: 30px;
-  }
   .fishInfo {
     min-height: 80px;
     font-size: 13px;
-  }
-  .rig small {
-    font-size: 11px;
   }
 }
 @media (max-height: 750px) {
@@ -270,9 +189,7 @@
   .fishing .panel {
     margin-top: 7px;
   }
-  .fishing .rig {
-    margin-top: 8px;
-  }
+
   .fishInfo {
     min-height: 73px;
   }
@@ -292,9 +209,7 @@
   .fishInfo {
     min-height: 68px;
   }
-  .fishing .rig button {
-    padding: 5px;
-  }
+
   .fishing .lineMeter {
     font-size: 12px;
   }

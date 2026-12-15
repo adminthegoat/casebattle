@@ -1,16 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { Check, ChevronDown } from "lucide-react";
 import {
   fish,
-  rods,
-  baits,
-  deadline,
+  levels,
   pressure,
   tug,
   key,
-  gearKey,
+  levelKey,
   makeCast,
   type Cast,
   type LakeState,
@@ -22,112 +19,41 @@ import { sound } from "@/lib/audio";
 import { describe } from "@/lib/reward";
 import Gift from "@/components/Gift";
 import Stake from "@/components/Stake";
-import Modal from "@/components/Modal";
 import { Gold } from "@/components/Solid";
 
-type Gear = "rod" | "bait";
-function GearIcon({ type, index }: { type: Gear; index: number }) {
-  const color = "#" + rods[index].color.toString(16);
-  return (
-    <svg
-      className="gearIcon"
-      aria-hidden
-      viewBox="0 0 40 40"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    >
-      {type === "rod" ? (
-        <>
-          <path
-            d="M5 36L31 5Q35 3 36 10V24"
-            stroke="#8193aa"
-            strokeWidth="1.6"
-          />
-          <path d="M5 36L31 5" stroke={color} strokeWidth="3" />
-          <path d="M5 36L12 28" stroke="#b88656" strokeWidth="5" />
-          <circle
-            cx="17"
-            cy="29"
-            r="5"
-            stroke={color}
-            strokeWidth="3"
-            fill="#213346"
-          />
-          <path d="M36 23v5" stroke="#ff6844" strokeWidth="4" />
-        </>
-      ) : index === 0 ? (
-        <>
-          <path
-            d="M9 5v19a10 10 0 1 0 20 0l-3 4"
-            stroke="#94a6bd"
-            strokeWidth="3"
-          />
-          <path
-            d="M31 11C17 0 22 23 11 16S6 31 16 30"
-            stroke="#ff8870"
-            strokeWidth="7"
-          />
-          <circle cx="31" cy="10" r="1" fill="#251422" />
-        </>
-      ) : index === 1 ? (
-        <>
-          <path d="M18 27Q22 39 29 31L28 28" stroke="#889aae" strokeWidth="2" />
-          <ellipse
-            cx="19"
-            cy="17"
-            rx="8"
-            ry="15"
-            fill="#ffc15e"
-            transform="rotate(32 19 17)"
-          />
-          <path d="M21 9L14 20" stroke="#fff2c0" strokeWidth="4" />
-          <circle cx="25" cy="8" r="2" fill="#c26911" />
-        </>
-      ) : (
-        <>
-          <circle cx="20" cy="21" r="14" fill="#9683e6" />
-          <circle cx="18" cy="18" r="11" fill="#cdc5ff" />
-          <circle cx="14" cy="15" r="5" fill="white" />
-          <path d="M32 3v10m-5-5h10" stroke="#f6bf47" strokeWidth="3" />
-        </>
-      )}
-    </svg>
-  );
-}
 export default function Fishing() {
   const s = useStore(),
     money = useMoney(),
     reduce = !!useReducedMotion();
   const [stake, bet] = useState(20),
-    [gear, equip] = useState({ rod: 0, bait: 0 }),
-    [menu, open] = useState<Gear>(),
+    [level, choose] = useState(0),
     [round, set] = useState<Pick<LakeState, "cast" | "outcome" | "ended">>({}),
-    [bite, signal] = useState(false),
     [ready, show] = useState(false),
     [fallback, flat] = useState(false),
     [rest, wind] = useState(false),
     [load, meter] = useState(0);
   const host = useRef<HTMLDivElement>(null),
-    state = useRef<LakeState>({ reduce, rod: 0 });
+    state = useRef<LakeState>({ reduce });
   const { cast: c, outcome } = round,
     active = !!c && !outcome,
     caught = outcome === "caught",
     fight = active ? c.fight : undefined;
   const species = c ? fish[c.species] : null;
   useEffect(() => {
-    state.current = { ...round, reduce, rod: gear.rod };
-  }, [round, reduce, gear]);
+    state.current = { ...round, reduce };
+  }, [round, reduce]);
   useEffect(() => {
     let mounted = true,
       dispose: (() => void) | undefined;
     const data = localStorage.getItem(key),
-      saved = localStorage.getItem(gearKey);
-    if (saved) equip(JSON.parse(saved));
+      saved = localStorage.getItem(levelKey);
+    const selected = Number(saved);
+    if (levels[selected]) choose(selected);
     if (data) {
-      const cast: Cast = { rod: 1, bait: 0, ...JSON.parse(data) };
+      const cast: Cast = JSON.parse(data);
+      if (!levels[cast.level]) cast.level = 1;
       bet(cast.stake);
-      equip({ rod: cast.rod, bait: cast.bait });
+      choose(cast.level);
       set({ cast });
     }
     import("@/lib/lake")
@@ -156,7 +82,6 @@ export default function Fishing() {
     localStorage.removeItem(key);
     const prize = landed ? cast.prize : { total: 0, gift: undefined };
     useStore.getState().award("Рыбалка", cast.stake, prize.total, prize.gift);
-    signal(false);
     wind(true);
     set({ cast, outcome: landed ? "caught" : "miss", ended: Date.now() });
     sound(prize.total ? "win" : "lose");
@@ -173,23 +98,16 @@ export default function Fishing() {
       const id = setInterval(update, 40);
       return () => clearInterval(id);
     }
-    const now = Date.now();
-    if (now >= deadline(c)) {
-      finish(c, false);
-      return;
-    }
     const id = setTimeout(
       () => {
-        signal(true);
+        if (!localStorage.getItem(key)) return;
+        meter(48);
+        save({ ...c, fight: { progress: 0, pressure: 48, last: Date.now() } });
         sound("step");
       },
-      Math.max(0, c.bite - now),
+      Math.max(0, c.bite - Date.now()),
     );
-    const end = setTimeout(() => finish(c, false), deadline(c) - now);
-    return () => {
-      clearTimeout(id);
-      clearTimeout(end);
-    };
+    return () => clearTimeout(id);
   }, [c, active]);
   useEffect(() => {
     if (!rest) return;
@@ -199,17 +117,7 @@ export default function Fishing() {
   function play() {
     const now = Date.now();
     if (active && c) {
-      if (!fight) {
-        if (now < c.bite || now >= deadline(c)) {
-          finish(c, false);
-          return;
-        }
-        signal(false);
-        meter(54);
-        save({ ...c, fight: { progress: 0, pressure: 54, last: now } });
-        sound("step");
-        return;
-      }
+      if (!fight) return;
       if (pressure(c, now) <= 0) {
         finish(c, false);
         return;
@@ -229,7 +137,7 @@ export default function Fishing() {
       return;
     }
     if (rest || !ready || stake < 1 || !s.deduct(stake)) return;
-    save(makeCast(stake, gear.rod, gear.bait, useMarket.getState().items));
+    save(makeCast(stake, level, useMarket.getState().items));
     sound("roll");
   }
   const label = rest
@@ -239,7 +147,7 @@ export default function Fishing() {
       : fight
         ? "Тянуть"
         : active
-          ? "Подсечь"
+          ? "Заброс…"
           : stake > s.balance
             ? "Пополните баланс"
             : stake < 1
@@ -256,39 +164,30 @@ export default function Fishing() {
           change={bet}
           disabled={active || rest}
         />
-        <div className="rig">
-          {(["rod", "bait"] as const).map((type) => (
+        <div className="roadLevels" role="group" aria-label="Сложность">
+          {levels.map(({ name }, i) => (
             <button
-              key={type}
+              key={name}
+              aria-pressed={i === level}
               disabled={active || rest}
-              onClick={() => open(type)}
-              aria-haspopup="dialog"
+              onClick={() => {
+                choose(i);
+                localStorage.setItem(levelKey, String(i));
+                set({});
+              }}
             >
-              <GearIcon type={type} index={gear[type]} />
-              <span>
-                <small>{type === "rod" ? "Удочка" : "Наживка"}</small>
-                {(type === "rod" ? rods : baits)[gear[type]].name}
-              </span>
-              <ChevronDown size={15} />
+              {name}
             </button>
           ))}
         </div>
         <div
-          className={"lakeView " + (bite ? "biting" : "")}
+          className="lakeView"
           ref={host}
           onClick={() => {
-            if (fight || bite) play();
+            if (fight) play();
           }}
         >
           {fallback && <span className="floatFallback" />}
-          {bite && c && (
-            <div
-              className="biteBar"
-              style={{
-                animationDuration: Math.max(0, deadline(c) - Date.now()) + "ms",
-              }}
-            />
-          )}
           {fight && (
             <div className="catchDistance">
               До берега · {Math.ceil(100 - fight.progress)}%
@@ -324,11 +223,7 @@ export default function Fishing() {
           ) : (
             <div role="status" className="catchLabel">
               {active ? (
-                bite ? (
-                  "Клюёт · подсекай"
-                ) : (
-                  "Следи за поплавком"
-                )
+                "Готовься тянуть"
               ) : c && outcome ? (
                 <>
                   {caught && c.prize.gift && <Gift item={c.prize.gift} />}
@@ -349,51 +244,24 @@ export default function Fishing() {
                   </div>
                 </>
               ) : (
-                "После подсечки нажимай «Тянуть» с паузами"
+                levels[level].hint
               )}
             </div>
           )}
         </div>
         <button
-          className={
-            "btn w-full " +
-            (bite ? "catchNow" : fight && danger ? "lineAlert" : "")
-          }
+          className={"btn w-full " + (fight && danger ? "lineAlert" : "")}
           onClick={play}
           disabled={
-            rest || !ready || (!active && (stake < 1 || stake > s.balance))
+            rest ||
+            !ready ||
+            (active && !fight) ||
+            (!active && (stake < 1 || stake > s.balance))
           }
         >
           {label}
         </button>
       </div>
-      {menu && (
-        <Modal
-          title={menu === "rod" ? "Удочка" : "Наживка"}
-          close={() => open(undefined)}
-        >
-          {(menu === "rod" ? rods : baits).map((v, i) => (
-            <button
-              key={v.name}
-              className="gearOption"
-              aria-pressed={gear[menu] === i}
-              onClick={() => {
-                const next = { ...gear, [menu]: i };
-                equip(next);
-                localStorage.setItem(gearKey, JSON.stringify(next));
-                open(undefined);
-              }}
-            >
-              <GearIcon type={menu} index={i} />
-              <span>
-                <b>{v.name}</b>
-                <small>{v.info}</small>
-              </span>
-              {gear[menu] === i && <Check size={20} />}
-            </button>
-          ))}
-        </Modal>
-      )}
     </div>
   );
 }

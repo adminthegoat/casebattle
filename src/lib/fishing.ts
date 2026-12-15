@@ -1,36 +1,28 @@
 import type { Item } from "./items";
 import { reward, type Reward } from "./reward";
 
-export const rods = [
+export const levels = [
   {
-    name: "Бамбук",
-    color: 0xf3aa54,
-    pull: 9,
-    stress: 10,
-    window: 2100,
-    info: "Мягкая подсечка · 2,1 с на реакцию",
+    name: "Легко",
+    pull: 19,
+    stress: 9,
+    drain: 12,
+    hint: "Плавное натяжение · простой улов",
   },
   {
-    name: "Карбон",
-    color: 0x5edee8,
-    pull: 13,
-    stress: 15,
-    window: 1650,
-    info: "Быстрая подмотка · 1,65 с на реакцию",
+    name: "Средне",
+    pull: 15,
+    stress: 14,
+    drain: 18,
+    hint: "Быстрее слабеет леска · больше редких рыб",
   },
   {
-    name: "Титан",
-    color: 0xcb97ff,
-    pull: 18,
-    stress: 22,
-    window: 1350,
-    info: "Мощная тяга · 1,35 с на реакцию",
+    name: "Сложно",
+    pull: 12,
+    stress: 19,
+    drain: 25,
+    hint: "Сильные рывки · выше шанс NFT",
   },
-];
-export const baits = [
-  { name: "Червь", info: "Чаще клюют карась и окунь", delay: 1550 },
-  { name: "Блесна", info: "Привлекает щуку, форель и судака", delay: 2050 },
-  { name: "Жемчуг", info: "Больше шансов на фугу и NFT", delay: 2500 },
 ];
 type Species = {
   name: string;
@@ -133,7 +125,7 @@ export const fish: Species[] = [
     color: 0x79deff,
     mult: 0,
     strength: 1.9,
-    weights: [4, 4, 12],
+    weights: [3, 6, 12],
     kind: "gift",
   },
 ];
@@ -144,8 +136,7 @@ export type Cast = {
   stake: number;
   species: number;
   prize: Reward;
-  rod: number;
-  bait: number;
+  level: number;
   fight?: Fight;
 };
 export type LakeState = {
@@ -153,20 +144,14 @@ export type LakeState = {
   outcome?: "caught" | "miss";
   ended?: number;
   reduce: boolean;
-  rod: number;
 };
 export const key = "astra:fishing";
-export const gearKey = key + ":gear";
-export function makeCast(
-  stake: number,
-  rod: number,
-  bait: number,
-  items: Item[],
-): Cast {
+export const levelKey = key + ":level";
+export function makeCast(stake: number, level: number, items: Item[]): Cast {
   const start = Date.now();
   const weights = fish.map(
     (f) =>
-      f.weights[bait] *
+      f.weights[level] *
       (f.kind === "gift"
         ? Math.min(1, (stake * 4) / (items[0]?.value || Infinity))
         : 1),
@@ -187,37 +172,36 @@ export function makeCast(
   } else prize = reward(items, stake * f.mult);
   return {
     start,
-    rod,
-    bait,
+    level,
     stake,
     species,
     prize,
-    bite: start + baits[bait].delay + Math.random() * 2200,
+    bite: start + 920,
   };
 }
-export const deadline = (c: Cast) => c.bite + rods[c.rod].window;
 // Derive tension from the last tap so a paused tab can't freeze a fight.
 export function pressure(c: Cast, now: number) {
   if (!c.fight) return 0;
+  if (!c.fight.progress) return c.fight.pressure;
   return Math.max(
     0,
     c.fight.pressure -
       Math.max(0, now - c.fight.last) *
         0.001 *
-        (18 + fish[c.species].strength * 5),
+        (levels[c.level].drain + fish[c.species].strength * 3),
   );
 }
 export function tug(c: Cast, now: number): Fight {
   const tension = pressure(c, now),
-    rod = rods[c.rod],
+    level = levels[c.level],
     strength = fish[c.species].strength;
   return {
     last: now,
-    pressure: tension + rod.stress * (0.9 + strength * 0.09),
+    pressure: tension + level.stress * (0.9 + strength * 0.09),
     progress: Math.min(
       100,
       (c.fight?.progress ?? 0) +
-        (rod.pull / strength) * (tension < 18 ? 0.55 : 1),
+        (level.pull / strength) * (tension < 18 ? 0.55 : 1),
     ),
   };
 }
