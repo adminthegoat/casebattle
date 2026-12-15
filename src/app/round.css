@@ -110,7 +110,7 @@
   width: 100%;
   height: clamp(276px, 40vh, 376px);
 }
-.street .crossing {
+.panSpace .crossing {
   margin: 0;
   height: 100%;
 }
@@ -226,7 +226,7 @@
   overflow: hidden;
   container-type: inline-size;
 }
-.trackScene .street {
+.trackScene :is(.street, .panSpace) {
   height: clamp(200px, 32vh, 315px);
 }
 .trackScene .crossing {
@@ -329,7 +329,7 @@
   .avenue .panel {
     padding: 9px;
   }
-  .trackScene .street {
+  .trackScene :is(.street, .panSpace) {
     height: clamp(176px, 27dvh, 268px);
   }
   .avenue .roadReward {
@@ -349,7 +349,7 @@
   .avenue .panel {
     margin-top: 5px;
   }
-  .avenue .street {
+  .avenue :is(.street, .panSpace) {
     height: clamp(145px, 24dvh, 180px);
   }
   .avenue .roadLevels {
@@ -373,7 +373,7 @@
 .avenue .roadStats span {
   color: var(--muted);
 }
-.avenue .trackScene .street {
+.avenue .trackScene :is(.street, .panSpace) {
   height: clamp(167px, calc(100dvh - 672px), 292px);
 }
 .avenue .laneTag {
@@ -392,7 +392,7 @@
   .avenue {
     margin-top: 4px;
   }
-  .avenue .trackScene .street {
+  .avenue .trackScene :is(.street, .panSpace) {
     height: clamp(154px, calc(100dvh - 620px), 250px);
   }
   .avenue .roadStats {
@@ -422,4 +422,52 @@
   .avenue .roadLevels button {
     padding-block: 6px;
   }
+}
+
+.trackScene {
+  display: grid;
+  position: relative;
+}
+.trackScene .street,
+.panRoad {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.panRoad {
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.panRoad::-webkit-scrollbar {
+  display: none;
+}
+.panRoad:active {
+  cursor: grabbing;
+}
+.panRoad:focus-visible {
+  outline-offset: -3px;
+}
+.panRoad > * {
+  pointer-events: none;
+}
+.panRoad .crossing {
+  width: calc(100% * var(--lanes) / var(--columns));
+  grid-template-columns: repeat(var(--lanes), 1fr);
+  border-radius: 0;
+}
+.panRoad .runner {
+  width: 2.3%;
+}
+.panRoad .laneTag {
+  scroll-snap-align: start;
+}
+
+.panRoad {
+  scroll-snap-type: x mandatory;
 }

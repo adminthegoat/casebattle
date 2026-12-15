@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ListOrdered } from "lucide-react";
 import { useStore } from "@/lib/store";
@@ -15,6 +15,8 @@ import { Gold, Burst } from "./Solid";
 import Street from "./Street";
 
 export default function Journey() {
+  const home = useRef<(done: () => void) => void>((done) => done());
+  const [returning, back] = useState(false);
   const [trip, set] = useState<Trip>(),
     [stake, bet] = useState(20),
     [busy, lock] = useState(false),
@@ -84,17 +86,21 @@ export default function Journey() {
     set(t);
   }
   function step() {
-    if (!active || busy || !trip || n >= finish) return;
-    lock(true);
-    save({
-      ...trip,
-      step: n + 1,
-      end:
-        Math.random() < levels[level].risk / 100
-          ? "hit"
-          : n + 1 === finish
-            ? "paid"
-            : undefined,
+    if (!active || busy || returning || !trip || n >= finish) return;
+    back(true);
+    home.current(() => {
+      back(false);
+      lock(true);
+      save({
+        ...trip,
+        step: n + 1,
+        end:
+          Math.random() < levels[level].risk / 100
+            ? "hit"
+            : n + 1 === finish
+              ? "paid"
+              : undefined,
+      });
     });
   }
   return (
@@ -139,6 +145,7 @@ export default function Journey() {
         </div>
         <div className="boulevard">
           <Street
+            home={home}
             step={n}
             hit={hit}
             moving={busy}
@@ -157,13 +164,15 @@ export default function Journey() {
           {!busy && !hit && prize.gift && <Gift item={prize.gift} />}
           <div>
             <b>
-              {busy
-                ? "Переход…"
-                : hit
-                  ? "Потеряно " + money(stake)
-                  : n
-                    ? (paid ? "Получено · " : "") + describe(prize, money)
-                    : "Первый шаг · " + money(next.total)}
+              {returning
+                ? "Возвращаемся…"
+                : busy
+                  ? "Переход…"
+                  : hit
+                    ? "Потеряно " + money(stake)
+                    : n
+                      ? (paid ? "Получено · " : "") + describe(prize, money)
+                      : "Первый шаг · " + money(next.total)}
             </b>
             {!busy && !hit && n > 0 && (
               <small>
@@ -178,12 +187,16 @@ export default function Journey() {
         <div className="flex gap-2">
           {active || busy ? (
             <>
-              <button disabled={busy} className="btn grow" onClick={step}>
+              <button
+                disabled={busy || returning}
+                className="btn grow"
+                onClick={step}
+              >
                 Шаг
               </button>
               <button
                 className="btn grow"
-                disabled={busy || !n}
+                disabled={busy || returning || !n}
                 onClick={() => {
                   if (active && trip) {
                     save({ ...trip, end: "paid" });

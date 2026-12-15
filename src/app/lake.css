@@ -1,0 +1,152 @@
+.fishing {
+  max-width: 620px;
+}
+.fishing .panel {
+  padding: 16px;
+  margin-top: 12px;
+}
+.lakeView {
+  position: relative;
+  overflow: hidden;
+  border-radius: 19px;
+  height: clamp(225px, 35dvh, 360px);
+  margin-top: 14px;
+  background: #166e8b url(/casebattle/lake.webp) center/cover;
+}
+.lakeView canvas {
+  display: block;
+}
+.lakeBadge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #0b182edd;
+  color: white;
+  padding: 7px 12px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 30px;
+}
+.biting .lakeBadge,
+.fishing .btn.catchNow {
+  background: #ffcd60;
+  color: #131829;
+}
+.biteBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 6px;
+  background: #ffcd60;
+  width: 100%;
+  transform-origin: left;
+  animation: reelTime linear forwards;
+}
+@keyframes reelTime {
+  to {
+    transform: scaleX(0);
+  }
+}
+.fishing .roadReward {
+  font-size: 14px;
+  min-height: 64px;
+}
+.species {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 15px;
+  gap: 5px;
+}
+.species > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  background: var(--shade);
+  border-radius: 14px;
+  padding: 9px 2px;
+}
+.species span {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+  margin-bottom: auto;
+}
+.floatFallback {
+  position: absolute;
+  left: 75%;
+  top: 69%;
+  width: 12px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(#ff4224 50%, white 50%);
+  animation: bobFloat 1.2s ease-in-out infinite alternate;
+}
+@keyframes bobFloat {
+  to {
+    translate: 0 5px;
+  }
+}
+.biting .floatFallback {
+  top: 78%;
+}
+.arcade .playcard.lakeCard {
+  grid-column: 1/-1;
+  min-height: 158px;
+  flex-direction: row;
+  align-items: end;
+  justify-content: start;
+  padding: 22px;
+  background:
+    linear-gradient(90deg, #071520dd, transparent 70%),
+    url(/casebattle/lake.webp) center 54% / cover;
+}
+.lakeCard .gameArt {
+  display: none;
+}
+@media (max-width: 500px) {
+  .fishing .panel {
+    padding: 10px;
+  }
+  .fishing .roadReward {
+    font-size: 13px;
+  }
+  .lakeView {
+    height: clamp(208px, 32dvh, 280px);
+  }
+  .species span {
+    font-size: 10px;
+  }
+  .arcade .playcard.lakeCard {
+    padding: 14px;
+    min-height: 128px;
+  }
+}
+
+.arcade .playcard.lakeCard {
+  background:
+    linear-gradient(90deg, #112944 16%, transparent 51%),
+    url(/casebattle/lake.webp) right 49%/72% auto no-repeat,
+    #112944;
+}
+@media (max-width: 680px) {
+  .arcade .playcard.lakeCard {
+    background:
+      linear-gradient(0deg, #07152ac9, transparent 44%),
+      url(/casebattle/lake.webp) center 45% / cover no-repeat;
+  }
+}
+.lakeView:has(.floatFallback) {
+  background-size: 100% 100%;
+}
+.floatFallback {
+  left: calc(60.5% - 6px);
+  top: 69%;
+}
+.biting .floatFallback {
+  box-shadow: 0 0 0 6px #ffe79980;
+}

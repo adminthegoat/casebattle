@@ -6,6 +6,7 @@ import "./motion.css";
 import "./night.css";
 import "./scene.css";
 import "./round.css";
+import "./lake.css";
 import { Curtain } from "@/components/FadeLink";
 import Navbar from "@/components/Navbar";
 import Splash from "@/components/Splash";
